@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 18/23 completed
+**SIs:** 19/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -185,3 +185,8 @@
 - **Observations:**
   - The TypeORM connection moved from `AppModule` to `src/database/database.module.ts`, now shared by the API and the worker.
   - If the database is down when the last attempt fails, the video stays in `processing`; completing the upload again enqueues it.
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - Checked by hand from the host with a real MP4 of 41 MB: with the worker stopped, completing the upload answered 202 and the video was processed when it came back; an invalid file ended in `error`.
+  - The worker does not reload on code changes; restart the container.

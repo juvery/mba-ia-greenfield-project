@@ -1,6 +1,6 @@
 services:
   nestjs-api:
-    build:
+    build: &backend-build
       context: .
       dockerfile: Dockerfile.dev
     ports:
@@ -12,6 +12,22 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+      redis:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  # Same codebase as the API, consuming the video-processing queue. Restarts
+  # until node_modules exists, so a clean clone needs no manual step here.
+  video-worker:
+    build: *backend-build
+    command: node -r ts-node/register src/worker.ts
+    restart: unless-stopped
+    volumes:
+      - .:/home/node/app
+    depends_on:
+      db:
+        condition: service_healthy
       redis:
         condition: service_healthy
       storage-init:
