@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 7/23 completed
+**SIs:** 8/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -145,3 +145,7 @@
 - **Status:** completed
 - **Tests:** 10/10 new (video-slug.spec.ts, channels.service.integration-spec.ts, domain-exception.filter.spec.ts)
 - **Observations:** none
+- **Status:** completed
+- **Tests:** 11/11 (video-uploads.service.spec.ts, video-uploads.service.integration-spec.ts, upload-parts.util.spec.ts)
+- **Observations:**
+  - The check for a repeated unique value moved from `ChannelsService` to `src/common/database/`, now used by both services.
