@@ -22,7 +22,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST complete
@@ -34,7 +34,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #2
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST complete duas vezes seguidas
@@ -49,7 +49,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #3
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. enviar só a parte 1 e chamar POST complete
@@ -60,7 +60,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #5
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST complete de um vídeo em `ready`
@@ -70,7 +70,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #4
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST complete com o token do segundo usuário
@@ -80,7 +80,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #6
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST complete com `slug` inexistente e com um rascunho de `created_at` 7 dias e 1 minuto atrás, um caso por vez
@@ -90,7 +90,7 @@ Confere e monta o arquivo, passa o vídeo para `processing` e enfileira o proces
 
 **Covers AC:** #7
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST complete sem Authorization

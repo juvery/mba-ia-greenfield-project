@@ -1,7 +1,7 @@
 ---
 libs:
   "@nestjs/bullmq":
-    version: "^12.0.2"
+    version: "^11.0.5"
     context7_id: "/nestjs/docs.nestjs.com"
     fetched_at: "2026-12-21T19:17:00-03:00"
   "bullmq":
@@ -26,11 +26,11 @@ sources_mtime:
 
 # phase-03-videos — Library References
 
-Distilled docs for the libraries decided in this phase, fetched through Context7. Versions are the current ones on npm on 2026-12-21, except `ioredis` (see Compatibility). Items marked _(local test)_ come from a throwaway test against real containers, not from the library docs.
+Distilled docs for the libraries decided in this phase, fetched through Context7. Versions are the current ones on npm on 2026-12-21, except `@nestjs/bullmq` and `ioredis` (see Compatibility). Items marked _(local test)_ come from a throwaway test against real containers, not from the library docs.
 
 ## Compatibility
 
-- `@nestjs/bullmq` 12 accepts NestJS 10, 11 and 12 and BullMQ 3 to 6 as peers; the project stays on NestJS 11.
+- `@nestjs/bullmq` stays on version 11, the line of NestJS 11, which accepts BullMQ 3 to 6. Version 12 is published only as ES modules, and the project and Jest run as CommonJS.
 - `bullmq` 6 has `ioredis` >= 5 as a peer, so `ioredis` is installed explicitly. It stays on version 5 because `typeorm` 0.3 declares an optional peer `ioredis` ^5.0.4, and npm refuses version 6.
 - `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` are installed in the same version; both require Node >= 20 (the project uses Node 25).
 
@@ -94,7 +94,7 @@ const client = new S3({
 ```
 
 - Multipart commands: `CreateMultipartUploadCommand`, `UploadPartCommand`, `ListPartsCommand`, `CompleteMultipartUploadCommand`, `AbortMultipartUploadCommand`.
-- `paginateListParts` walks `PartNumberMarker`/`NextPartNumberMarker` by itself.
+- `paginateListParts` walks `PartNumberMarker`/`NextPartNumberMarker` by itself, but never ends with MinIO, which sends the next marker on the last page too _(local test)_. Page with `ListPartsCommand` while `IsTruncated` is true.
 - `HeadObjectCommand` on a missing object fails with `error.name === 'NotFound'`.
 - `requestChecksumCalculation` defaults to `WHEN_SUPPORTED`. With `WHEN_REQUIRED`, the presigned URL no longer carries the checksum of an empty body _(local test)_.
 - `GetObjectCommand` accepts `ResponseContentDisposition` and `ResponseContentType`, valid only in signed requests.

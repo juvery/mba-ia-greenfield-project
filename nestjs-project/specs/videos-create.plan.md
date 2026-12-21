@@ -22,7 +22,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos com filename, content_type `video/mp4`, size_bytes de 64 MiB + 1 byte e title
@@ -35,7 +35,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos com filename `aula 01.mp4` e sem title
@@ -45,7 +45,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos com size_bytes 10737418240
@@ -55,7 +55,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #5
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. 11 chamadas válidas a POST /videos no mesmo minuto
@@ -69,7 +69,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #2
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos com size_bytes 10737418241
@@ -80,7 +80,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #3
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos com content_type `video/x-matroska`
@@ -90,7 +90,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #6
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos sem filename, com size_bytes 0 ou com campo desconhecido, um caso por vez
@@ -104,7 +104,7 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #4
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. POST /videos com corpo válido e sem Authorization

@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 5/23 completed
+**SIs:** 6/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -138,3 +138,7 @@
 - **Tests:** 9/9 (storage.module.spec.ts, storage.service.integration-spec.ts)
 - **Observations:**
   - `paginateListParts` of the SDK never ends with MinIO, which sends the next marker on the last page too; `listParts` pages by `IsTruncated`.
+- **Status:** completed
+- **Tests:** 7/7 (queue.module.integration-spec.ts, videos.module.integration-spec.ts, video-processing.queue.integration-spec.ts)
+- **Observations:**
+  - `@nestjs/bullmq` installed on version 11: version 12 is ESM only and Jest runs the project as CommonJS. `library-refs.md` was corrected.

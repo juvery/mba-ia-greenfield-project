@@ -22,7 +22,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. enviar só a parte 1 pela URL assinada e chamar GET /videos/:slug/upload
@@ -33,7 +33,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. GET /videos/:slug/upload logo após iniciar
@@ -47,7 +47,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #2
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. GET /videos/:slug/upload com o token do segundo usuário
@@ -57,7 +57,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #3
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. GET /videos/aaaaaaaaaaa/upload
@@ -67,7 +67,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #4
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. GET /videos/:slug/upload de um vídeo em `processing`
@@ -77,7 +77,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #5
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. com `created_at` 7 dias e 1 minuto atrás, chamar GET /videos/:slug/upload
@@ -87,7 +87,7 @@ Informa ao dono quais partes do upload já chegaram ao storage, para retomar o e
 
 **Covers AC:** #6
 **Source:** auto
-**Last sync:** 2026-12-21T22:44:49Z
+**Last sync:** 2026-12-21T22:51:30Z
 
 **Steps:**
   1. GET /videos/:slug/upload sem Authorization
