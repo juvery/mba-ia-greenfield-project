@@ -37,87 +37,47 @@ How each external system is handled in tests. These strategies were confirmed wi
 
 ---
 
-## Object Storage — Local Filesystem
+## Object Storage — Real (MinIO in Docker)
 
-**Strategy:** Local filesystem storage in development and tests. S3 in production.
+**Strategy:** The real `storage` service of Compose. A filesystem adapter would not offer multipart uploads, signed URLs nor `Range` requests, which are what the videos feature depends on.
+
+**Isolation:** `src/test/setup-env.ts` points every test to the bucket `streamtube-test`, created by the `storage-init` service. It also makes the public endpoint equal to the internal one, because the tests run inside the container.
 
 **Approach:**
-- The storage layer should use an abstraction (e.g., `StorageService` interface) that allows switching between local filesystem and S3
-- In tests, use the local filesystem adapter — no mocking needed
-- Use a temporary directory for test uploads: `os.tmpdir()` or a dedicated `test-uploads/` directory
-- Clean up test files in `afterAll`
+- Use the real `StorageService`; request the signed URLs with `fetch` to check what a client would get
+- Call `cleanTestStorage()` from `src/test/test-storage.ts` in `afterAll`. It deletes the objects and the unfinished uploads, and refuses to run against another bucket
+- Generate small videos with `createSampleMedia()` from `src/test/sample-media.ts` instead of committing media files
+- A multipart upload needs parts of at least 5 MiB, except the last one
 
-**Setup pattern:**
 ```typescript
-// In test module setup
-{
-  provide: 'STORAGE_CONFIG',
-  useValue: {
-    driver: 'local',
-    basePath: path.join(os.tmpdir(), 'streamtube-test-uploads'),
-  },
-}
-```
+it('should serve only the requested range', async () => {
+  await storage.putObject(key, body, 'text/plain');
+  const url = await storage.signPublicReadUrl({ key, expiresInSeconds: 60 });
 
-**Integration test:**
-```typescript
-import * as fs from 'fs';
-import * as path from 'path';
-import * as os from 'os';
+  const response = await fetch(url, { headers: { Range: 'bytes=0-99' } });
 
-describe('StorageService (integration)', () => {
-  const testDir = path.join(os.tmpdir(), 'streamtube-test-uploads');
-
-  afterAll(() => {
-    fs.rmSync(testDir, { recursive: true, force: true });
-  });
-
-  it('should upload and retrieve a file', async () => {
-    const buffer = Buffer.from('test content');
-    const key = await storageService.upload(buffer, 'test.txt');
-
-    const retrieved = await storageService.get(key);
-    expect(retrieved.toString()).toBe('test content');
-  });
+  expect(response.status).toBe(206);
 });
 ```
 
 ---
 
-## Message Queue — Real (Docker)
+## Message Queue — Real (BullMQ on Redis in Docker)
 
-**Strategy:** Real message broker in Docker. The specific technology is TBD per the architecture diagram (likely BullMQ with Redis or RabbitMQ).
+**Strategy:** The real `redis` service of Compose.
 
-**When the queue technology is chosen, configure:**
-- A queue broker service in `compose.yaml` (e.g., Redis for BullMQ, RabbitMQ for AMQP)
-- Test isolation: use dedicated test queues or clean queues between tests
-- For publisher tests: assert the job is enqueued with correct data
-- For consumer tests: submit a job and assert the processing outcome
+**Isolation:** `src/test/setup-env.ts` sets its own `QUEUE_PREFIX`, so a running `video-worker` never takes a job created by a test. Call `queue.obliterate({ force: true })` between tests.
 
-**Setup pattern (BullMQ example):**
-```typescript
-// In test module
-BullModule.forRoot({
-  connection: {
-    host: process.env.REDIS_HOST ?? 'localhost',
-    port: Number(process.env.REDIS_PORT ?? 6379),
-  },
-}),
-BullModule.registerQueue({ name: 'video-processing' }),
-```
+**Approach:**
+- Producer tests: assert the job is enqueued with the right data and options
+- Consumer tests: start `WorkerModule`, add a job and wait for the outcome in the database. Use a short fixed backoff in the job so retries do not slow the suite
 
 ```typescript
-describe('VideoService (integration - queue)', () => {
-  it('should enqueue a processing job on upload', async () => {
-    await videoService.upload(videoData);
+it('should create a job identified by the video', async () => {
+  await videoProcessingQueue.enqueue(videoId);
 
-    const queue = module.get<Queue>(getQueueToken('video-processing'));
-    const jobs = await queue.getJobs(['waiting']);
-    expect(jobs).toHaveLength(1);
-    expect(jobs[0].data).toEqual(
-      expect.objectContaining({ videoId: expect.any(String) }),
-    );
-  });
+  const jobs = await queue.getJobs(['waiting']);
+  expect(jobs.map((job) => job.id)).toEqual([videoId]);
 });
 ```
 
