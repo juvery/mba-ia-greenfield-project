@@ -1,6 +1,6 @@
 services:
   nestjs-api:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile.dev
     ports:
@@ -12,6 +12,10 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+      redis:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17
@@ -33,4 +37,54 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  redis:
+    image: redis:8-alpine
+    # BullMQ needs noeviction; AOF keeps queued jobs across restarts
+    command: redis-server --maxmemory-policy noeviction --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
+  storage:
+    image: &storage-image cgr.dev/chainguard/minio@sha256:c20251e189233dc49ed79646784d8ffa01ce5571f9a77754d2a53af0447ab904
+    command: server /data --console-address :9001
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment: &storage-env
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-streamtube}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-change-me-in-production}
+      # Unfinished uploads are discarded 7 days after their start
+      MINIO_API_STALE_UPLOADS_EXPIRY: 168h
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "mc alias set local http://localhost:9000 \"$$MINIO_ROOT_USER\" \"$$MINIO_ROOT_PASSWORD\" && mc ready local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Runs once: creates the application bucket and the one used by the tests
+  storage-init:
+    image: *storage-image
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      <<: *storage-env
+      S3_BUCKET: ${S3_BUCKET:-streamtube}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        mc alias set local http://storage:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" &&
+        mc mb --ignore-existing "local/$$S3_BUCKET" local/streamtube-test
+
+volumes:
+  redis_data:
+  storage_data:
