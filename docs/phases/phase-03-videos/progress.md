@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 20/23 completed
+**SIs:** 21/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -192,4 +192,7 @@
   - The worker does not reload on code changes; restart the container.
 - **Status:** completed
 - **Tests:** 13/13 (video-playback.service.spec.ts, video-playback.service.integration-spec.ts)
+- **Observations:** none
+- **Status:** completed
+- **Tests:** 6/6 (test/videos-details.e2e-spec.ts)
 - **Observations:** none

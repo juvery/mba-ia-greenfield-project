@@ -13,6 +13,7 @@ import { ValidationExceptionFilter } from '../../src/common/filters/validation-e
 import { StorageService } from '../../src/storage/storage.service';
 import { cleanAllTables } from '../../src/test/create-test-data-source';
 import { createUserWithChannel } from '../../src/test/create-user-with-channel';
+import { createVideo } from '../../src/test/create-video';
 import { cleanTestStorage } from '../../src/test/test-storage';
 import type { StartedUploadDto } from '../../src/videos/dto/started-upload.dto';
 import { Video } from '../../src/videos/entities/video.entity';
@@ -110,6 +111,23 @@ export class VideosE2eContext {
       body: new Uint8Array(body),
     });
     if (status !== 200) throw new Error(`Storage answered ${status}`);
+  }
+
+  /** Saves a video in the given state, without upload nor processing. */
+  async createVideo(
+    member: TestMember,
+    overrides: Partial<Video>,
+    content?: Buffer,
+  ): Promise<Video> {
+    const video = await createVideo(
+      this.app.get(DataSource),
+      member.channel.id,
+      overrides,
+    );
+    if (content) {
+      await this.storage.putObject(video.video_key, content, 'video/mp4');
+    }
+    return video;
   }
 
   /** Pretends the upload started 7 days and 1 minute ago. */

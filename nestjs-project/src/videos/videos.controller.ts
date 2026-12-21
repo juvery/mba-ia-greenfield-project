@@ -17,6 +17,7 @@ import {
 import { SkipThrottle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 import { ApiErrorEnvelope } from '../common/openapi/api-error-envelope.dto';
 import { CreateVideoDto } from './dto/create-video.dto';
 import { StartedUploadDto } from './dto/started-upload.dto';
@@ -24,6 +25,8 @@ import { UploadProgressDto } from './dto/upload-progress.dto';
 import { CreatePartUrlsDto } from './dto/create-part-urls.dto';
 import { PartUrlsDto } from './dto/part-urls.dto';
 import { VideoStatusDto } from './dto/video-status.dto';
+import { VideoDetailsDto } from './dto/video-details.dto';
+import { VideoPlaybackService } from './video-playback.service';
 import { VideoSlugPipe } from './video-slug.pipe';
 import { VideoUploadsService } from './video-uploads.service';
 
@@ -32,7 +35,10 @@ import { VideoUploadsService } from './video-uploads.service';
 @ApiTags('videos')
 @Controller('videos')
 export class VideosController {
-  constructor(private readonly videoUploadsService: VideoUploadsService) {}
+  constructor(
+    private readonly videoUploadsService: VideoUploadsService,
+    private readonly videoPlaybackService: VideoPlaybackService,
+  ) {}
 
   @Post()
   @ApiBearerAuth('access-token')
@@ -185,5 +191,28 @@ export class VideosController {
     @Param('slug', VideoSlugPipe) slug: string,
   ): Promise<VideoStatusDto> {
     return this.videoUploadsService.complete(user.sub, slug);
+  }
+
+  @Public()
+  @Get(':slug')
+  @ApiOperation({
+    summary: 'Get a video',
+    description:
+      'Public address of the video. Title and status are shown in any status, which also serves to follow the processing; the other fields are `null` until the video is ready.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Video found',
+    type: VideoDetailsDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async findOne(
+    @Param('slug', VideoSlugPipe) slug: string,
+  ): Promise<VideoDetailsDto> {
+    return this.videoPlaybackService.getDetails(slug);
   }
 }
