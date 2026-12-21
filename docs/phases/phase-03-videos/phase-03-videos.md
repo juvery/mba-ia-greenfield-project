@@ -999,8 +999,8 @@ A ordem numérica respeita todas as dependências.
 
 **Full test suites** (dentro do contêiner `nestjs-api`):
 
-- [ ] Backend tests pass (`cd nestjs-project && npm test`)
-- [ ] E2E tests pass (`cd nestjs-project && npm run test:e2e`)
-- [ ] Type/compilation checks pass (`cd nestjs-project && npx tsc --noEmit`)
-- [ ] Lint passes (`cd nestjs-project && npm run lint`)
-- [ ] Project builds successfully (`cd nestjs-project && npm run build`)
+- [x] Backend tests pass (`cd nestjs-project && npm test`)
+- [x] E2E tests pass (`cd nestjs-project && npm run test:e2e`)
+- [x] Type/compilation checks pass (`cd nestjs-project && npx tsc --noEmit`)
+- [x] Lint passes (`cd nestjs-project && npm run lint`)
+- [x] Project builds successfully (`cd nestjs-project && npm run build`)

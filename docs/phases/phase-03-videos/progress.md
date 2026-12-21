@@ -108,6 +108,7 @@
 - **Observations:**
   - Checked by hand from the host with a real MP4 of 41 MB: with the worker stopped, completing the upload answered 202 and the video was processed when it came back; an invalid file ended in `error`.
   - The worker does not reload on code changes; restart the container.
+  - Final check by hand: a 2.2 GiB file sent in 36 parts, interrupted and resumed, became ready with 0.1 MB of traffic through the API. With Redis stopped, completing an upload answers 500 after 5 seconds, the API stays up and the job reaches the queue when Redis returns.
 
 ### SI-03.19 — Implementar o acesso público ao vídeo
 - **Status:** completed
