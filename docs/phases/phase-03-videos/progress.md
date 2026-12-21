@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 4/23 completed
+**SIs:** 5/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -134,3 +134,7 @@
 - **Tests:** 155/155 (full suite; video.entity.integration-spec.ts, migrations.integration-spec.ts)
 - **Observations:**
   - The test suites that list entities by hand now include `Video`, because `Channel` references it.
+- **Status:** completed
+- **Tests:** 9/9 (storage.module.spec.ts, storage.service.integration-spec.ts)
+- **Observations:**
+  - `paginateListParts` of the SDK never ends with MinIO, which sends the next marker on the last page too; `listParts` pages by `IsTruncated`.
