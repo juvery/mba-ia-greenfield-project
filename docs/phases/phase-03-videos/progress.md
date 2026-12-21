@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 0/23 completed
+**SIs:** 1/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -117,3 +117,8 @@
 - **Status:** pending
 - **Tests:** no tests
 - **Observations:** none
+- **Status:** completed
+- **Tests:** 145/145 unit and integration, 52/52 e2e
+- **Observations:**
+  - The 150 lint errors were fixed with real types instead of `any`; no rule was turned off and no assertion was removed.
+  - `migrations.integration-spec.ts` now uses `dropDatabase()`, which also removes the enum types that made it fail on a migrated database.

@@ -31,12 +31,9 @@ describe('Database migrations (integration)', () => {
 
     await dataSource.initialize();
 
-    await Promise.all([
-      ...MANAGED_TABLES.map((table) =>
-        dataSource.query(`DROP TABLE IF EXISTS "${table}" CASCADE`),
-      ),
-      dataSource.query(`DROP TABLE IF EXISTS "migrations" CASCADE`),
-    ]);
+    // Tables, the migrations record and the enum types left by either
+    // `synchronize` or a previous migration run.
+    await dataSource.dropDatabase();
   });
 
   afterAll(async () => {
@@ -65,6 +62,12 @@ describe('Database migrations (integration)', () => {
       'users',
       'verification_tokens',
     ]);
+  });
+
+  it('should apply all migrations again from an already migrated database', async () => {
+    await dataSource.dropDatabase();
+
+    await expect(dataSource.runMigrations()).resolves.toHaveLength(2);
   });
 
   it('should revert the last migration and remove token tables', async () => {
