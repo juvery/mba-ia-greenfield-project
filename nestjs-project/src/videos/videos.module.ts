@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ChannelsModule } from '../channels/channels.module';
 import { StorageModule } from '../storage/storage.module';
 import { Video } from './entities/video.entity';
+import { VideoPlaybackService } from './video-playback.service';
 import { VIDEO_PROCESSING_QUEUE } from './video-processing.constants';
 import { VideoProcessingQueue } from './video-processing.queue';
 import { VideoUploadsService } from './video-uploads.service';
@@ -18,6 +19,6 @@ import { VideosController } from './videos.controller';
     StorageModule,
   ],
   controllers: [VideosController],
-  providers: [VideoProcessingQueue, VideoUploadsService],
+  providers: [VideoProcessingQueue, VideoUploadsService, VideoPlaybackService],
 })
 export class VideosModule {}

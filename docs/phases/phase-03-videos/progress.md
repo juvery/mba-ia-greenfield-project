@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 19/23 completed
+**SIs:** 20/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -190,3 +190,6 @@
 - **Observations:**
   - Checked by hand from the host with a real MP4 of 41 MB: with the worker stopped, completing the upload answered 202 and the video was processed when it came back; an invalid file ended in `error`.
   - The worker does not reload on code changes; restart the container.
+- **Status:** completed
+- **Tests:** 13/13 (video-playback.service.spec.ts, video-playback.service.integration-spec.ts)
+- **Observations:** none
