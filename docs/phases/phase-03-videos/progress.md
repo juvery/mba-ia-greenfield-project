@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** completed
-**SIs:** 23/23 completed
+**SIs:** 24/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -202,3 +202,8 @@
 - **Status:** completed
 - **Tests:** 6/6 (test/videos-download.e2e-spec.ts)
 - **Observations:** none
+- **Status:** completed
+- **Tests:** 16/16 (openapi-export.integration-spec.ts)
+- **Observations:**
+  - `openapi:export` now runs from the compiled code: through `ts-node` the Swagger plugin does not act, and every request body in `openapi.json` was empty, including the authentication ones.
+  - `next-frontend/lib/api/types.gen.ts` was not regenerated: the frontend is outside this phase.

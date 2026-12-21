@@ -118,3 +118,64 @@ Content-Type: {{contentType}}
   "token": "{{resetToken}}",
   "new_password": "new-password123"
 }
+
+
+###
+# ─────────────────────────────────────────────
+# VÍDEOS
+# ─────────────────────────────────────────────
+
+### 10. Iniciar upload — slug capturado automaticamente
+# Informe em size_bytes o tamanho exato do arquivo; até 64 MiB ele cabe em uma parte
+# @name createVideo
+POST {{baseUrl}}/videos
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "filename": "video.mp4",
+  "content_type": "video/mp4",
+  "size_bytes": 1000000,
+  "title": "Meu primeiro vídeo"
+}
+
+
+### 11. Obter o endereço para enviar a parte 1
+# @name partUrls
+POST {{baseUrl}}/videos/{{createVideo.response.body.$.slug}}/upload/part-urls
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "part_numbers": [1]
+}
+
+
+### 12. Enviar a parte 1 direto ao storage
+# Coloque um video.mp4 nesta pasta (não versionar)
+PUT {{partUrls.response.body.$.parts[0].url}}
+
+< ./video.mp4
+
+
+### 13. Consultar as partes já recebidas
+GET {{baseUrl}}/videos/{{createVideo.response.body.$.slug}}/upload
+Authorization: Bearer {{accessToken}}
+
+
+### 14. Concluir o upload e solicitar o processamento
+POST {{baseUrl}}/videos/{{createVideo.response.body.$.slug}}/upload/complete
+Authorization: Bearer {{accessToken}}
+
+
+### 15. Consultar o vídeo — repita até o status ser ready
+GET {{baseUrl}}/videos/{{createVideo.response.body.$.slug}}
+
+
+### 16. Assistir — redireciona para o storage
+GET {{baseUrl}}/videos/{{createVideo.response.body.$.slug}}/stream
+Range: bytes=0-1023
+
+
+### 17. Baixar o arquivo original
+GET {{baseUrl}}/videos/{{createVideo.response.body.$.slug}}/download

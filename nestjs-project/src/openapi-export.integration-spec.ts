@@ -128,4 +128,26 @@ describe('exportSpec (integration)', () => {
       }
     }
   });
+
+  it.each([
+    ['post', '/videos', true],
+    ['get', '/videos/{slug}/upload', true],
+    ['post', '/videos/{slug}/upload/part-urls', true],
+    ['post', '/videos/{slug}/upload/complete', true],
+    ['get', '/videos/{slug}', false],
+    ['get', '/videos/{slug}/stream', false],
+    ['get', '/videos/{slug}/download', false],
+  ])('documents %s %s (requires a token: %s)', (method, path, isProtected) => {
+    const paths = document.paths as Record<
+      string,
+      Record<string, { summary?: string; security?: object[] }>
+    >;
+
+    const operation = paths[path]?.[method];
+
+    expect(operation?.summary).toBeTruthy();
+    expect(operation.security).toEqual(
+      isProtected ? [{ 'access-token': [] }] : undefined,
+    );
+  });
 });
