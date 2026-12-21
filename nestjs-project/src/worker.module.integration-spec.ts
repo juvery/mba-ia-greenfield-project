@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Queue } from 'bullmq';
 import { DataSource, Repository } from 'typeorm';
 import { StorageService } from './storage/storage.service';
+import { cleanAllTables } from './test/create-test-data-source';
 import { createUserWithChannel } from './test/create-user-with-channel';
 import { createVideo } from './test/create-video';
 import { createSampleMedia } from './test/sample-media';
@@ -55,9 +56,7 @@ describe('WorkerModule (integration)', () => {
     jest.restoreAllMocks();
     jest.spyOn(Logger.prototype, 'warn').mockReturnValue(undefined);
     await queue.obliterate({ force: true });
-    await dataSource.query('DELETE FROM "videos"');
-    await dataSource.query('DELETE FROM "channels"');
-    await dataSource.query('DELETE FROM "users"');
+    await cleanAllTables(dataSource);
   }
 
   /** Enqueues a video, with short waits, until it leaves `processing`. */
