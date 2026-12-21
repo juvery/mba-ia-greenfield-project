@@ -2,10 +2,13 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Redirect,
+  type HttpRedirectResponse,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -214,5 +217,35 @@ export class VideosController {
     @Param('slug', VideoSlugPipe) slug: string,
   ): Promise<VideoDetailsDto> {
     return this.videoPlaybackService.getDetails(slug);
+  }
+
+  @Public()
+  @Get(':slug/stream')
+  @Header('Cache-Control', 'no-store')
+  @Redirect()
+  @ApiOperation({
+    summary: 'Stream a video',
+    description:
+      'Redirects to a temporary address in the storage, which answers `Range` requests. Can be used directly as the source of a video player.',
+  })
+  @ApiResponse({
+    status: 302,
+    description: 'Redirect to the file in the storage, valid for 6 hours',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Video is not ready',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async stream(
+    @Param('slug', VideoSlugPipe) slug: string,
+  ): Promise<HttpRedirectResponse> {
+    const url = await this.videoPlaybackService.getStreamUrl(slug);
+    return { url, statusCode: HttpStatus.FOUND };
   }
 }
