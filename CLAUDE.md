@@ -12,19 +12,30 @@ This is a monorepo with two main areas:
 
 - `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
 - `docs/` — Project documentation, architecture diagrams, and planning.
-- `next-frontend/` (Next.js) — not yet initialized
+- `next-frontend/` (Next.js 16) — Web interface. Has the authentication screens; the video screens belong to later phases.
 
 ## Architecture (C4 Container Diagram)
 
 See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 
-- **Frontend** (Next.js) → calls API via REST, streams from Object Storage
-- **API** (Nest.js) → business rules, auth, reads/writes DB, uploads to storage, publishes jobs to queue, sends emails
-- **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
+- **Frontend** (Next.js) → calls API via REST, uploads to and streams from Object Storage
+- **API** (Nest.js) → business rules, auth, reads/writes DB, signs storage URLs, publishes jobs to queue, sends emails
+- **Video Worker** (NestJS without HTTP + FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage. Same codebase as the API, separate container (`video-worker`)
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
 - **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **Message Queue** (BullMQ on Redis) → video processing job queue
 - **Email Service** (SMTP) → account confirmation and password recovery
+
+## Videos
+
+Upload, processing, streaming and download live in `nestjs-project/src/videos/`. Commands and code map: [nestjs-project/CLAUDE.md](nestjs-project/CLAUDE.md) → "Videos". Rules that hold across the repository:
+
+- **No video byte goes through the API.** Clients send and read the file straight from the storage, through signed URLs.
+- **Status cycle:** `draft` → `processing` → `ready` or `error`. Only the worker moves a video out of `processing`.
+- **Public identifier:** API routes and responses use the 11-character `slug`, never the uuid. The uuid only shows up inside signed storage URLs, as part of the object key.
+- **Access:** anyone with the link sees title and status; playback and download only when `ready`. Upload operations belong to the owner of the channel.
+
+Decisions and their reasons: [docs/decisions/technical-decisions-phase-03-videos.md](docs/decisions/technical-decisions-phase-03-videos.md).
 
 ## Docker Networking
 
@@ -36,6 +47,8 @@ Inside a container, `localhost` refers to the container itself, not the host mac
 - **Wrong:** `DB_HOST=localhost`
 
 This applies to all environment variables, configuration files, and code that references service hosts.
+
+The only exception is `S3_PUBLIC_ENDPOINT`: it is the storage address **as seen by the client**, used solely to sign the URLs handed to it, so locally it is `http://localhost:9000`.
 
 ## Working Principles
 

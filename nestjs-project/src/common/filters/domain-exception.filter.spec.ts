@@ -2,11 +2,19 @@ import { ArgumentsHost } from '@nestjs/common';
 import { DomainExceptionFilter } from './domain-exception.filter';
 import {
   EmailAlreadyExistsException,
+  DomainException,
   EmailNotConfirmedException,
   InvalidCredentialsException,
+  InvalidPartNumberException,
   InvalidTokenException,
+  NotVideoOwnerException,
   TokenExpiredException,
   TokenReuseDetectedException,
+  UploadAlreadyCompletedException,
+  UploadExpiredException,
+  UploadIncompleteException,
+  VideoNotFoundException,
+  VideoNotReadyException,
 } from '../exceptions/domain.exception';
 
 describe('DomainExceptionFilter', () => {
@@ -27,8 +35,8 @@ describe('DomainExceptionFilter', () => {
       }),
       getArgs: () => [],
       getArgByIndex: () => null,
-      switchToRpc: () => ({}) as any,
-      switchToWs: () => ({}) as any,
+      switchToRpc: () => ({}),
+      switchToWs: () => ({}),
       getType: () => 'http',
     } as unknown as ArgumentsHost;
   });
@@ -51,7 +59,7 @@ describe('DomainExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith({
       statusCode: 401,
       error: 'INVALID_CREDENTIALS',
-      message: expect.any(String),
+      message: expect.any(String) as string,
     });
   });
 
@@ -62,7 +70,7 @@ describe('DomainExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith({
       statusCode: 403,
       error: 'EMAIL_NOT_CONFIRMED',
-      message: expect.any(String),
+      message: expect.any(String) as string,
     });
   });
 
@@ -73,7 +81,7 @@ describe('DomainExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith({
       statusCode: 401,
       error: 'INVALID_TOKEN',
-      message: expect.any(String),
+      message: expect.any(String) as string,
     });
   });
 
@@ -84,7 +92,7 @@ describe('DomainExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith({
       statusCode: 401,
       error: 'TOKEN_EXPIRED',
-      message: expect.any(String),
+      message: expect.any(String) as string,
     });
   });
 
@@ -95,7 +103,26 @@ describe('DomainExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith({
       statusCode: 401,
       error: 'TOKEN_REUSE_DETECTED',
-      message: expect.any(String),
+      message: expect.any(String) as string,
+    });
+  });
+
+  it.each<[DomainException, number, string]>([
+    [new VideoNotFoundException(), 404, 'VIDEO_NOT_FOUND'],
+    [new NotVideoOwnerException(), 403, 'NOT_VIDEO_OWNER'],
+    [new InvalidPartNumberException(2), 400, 'INVALID_PART_NUMBER'],
+    [new UploadIncompleteException(), 409, 'UPLOAD_INCOMPLETE'],
+    [new UploadAlreadyCompletedException(), 409, 'UPLOAD_ALREADY_COMPLETED'],
+    [new UploadExpiredException(), 410, 'UPLOAD_EXPIRED'],
+    [new VideoNotReadyException(), 409, 'VIDEO_NOT_READY'],
+  ])('maps %s to its status and code', (exception, statusCode, error) => {
+    filter.catch(exception, mockHost);
+
+    expect(mockStatus).toHaveBeenCalledWith(statusCode);
+    expect(mockJson).toHaveBeenCalledWith({
+      statusCode,
+      error,
+      message: exception.message,
     });
   });
 });
