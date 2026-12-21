@@ -973,29 +973,29 @@ A ordem numérica respeita todas as dependências.
 
 ## Deliverables
 
-- [ ] SI-03.1 — Corrigir a base de qualidade herdada
-- [ ] SI-03.2 — Instalar dependências e criar configurações de storage e fila
-- [ ] SI-03.3 — Adicionar Redis, storage e FFmpeg ao Docker Compose
-- [ ] SI-03.4 — Criar a entidade Video e a migration
-- [ ] SI-03.5 — Criar o StorageService
-- [ ] SI-03.6 — Criar a fila de processamento
-- [ ] SI-03.7 — Criar as regras de identidade, posse e erros de vídeo
-- [ ] SI-03.8 — Implementar o início do upload
-- [ ] SI-03.9 — Implementar a retomada do upload
-- [ ] SI-03.10 — Implementar a conclusão do upload
-- [ ] SI-03.11 — Endpoint POST /videos
-- [ ] SI-03.12 — Endpoint GET /videos/:slug/upload
-- [ ] SI-03.13 — Endpoint POST /videos/:slug/upload/part-urls
-- [ ] SI-03.14 — Endpoint POST /videos/:slug/upload/complete
-- [ ] SI-03.15 — Criar o FfmpegService
-- [ ] SI-03.16 — Implementar o processamento do vídeo
-- [ ] SI-03.17 — Criar o consumidor da fila
-- [ ] SI-03.18 — Subir o worker no Docker Compose
-- [ ] SI-03.19 — Implementar o acesso público ao vídeo
-- [ ] SI-03.20 — Endpoint GET /videos/:slug
-- [ ] SI-03.21 — Endpoint GET /videos/:slug/stream
-- [ ] SI-03.22 — Endpoint GET /videos/:slug/download
-- [ ] SI-03.23 — Atualizar o contrato OpenAPI e a documentação
+- [x] SI-03.1 — Corrigir a base de qualidade herdada
+- [x] SI-03.2 — Instalar dependências e criar configurações de storage e fila
+- [x] SI-03.3 — Adicionar Redis, storage e FFmpeg ao Docker Compose
+- [x] SI-03.4 — Criar a entidade Video e a migration
+- [x] SI-03.5 — Criar o StorageService
+- [x] SI-03.6 — Criar a fila de processamento
+- [x] SI-03.7 — Criar as regras de identidade, posse e erros de vídeo
+- [x] SI-03.8 — Implementar o início do upload
+- [x] SI-03.9 — Implementar a retomada do upload
+- [x] SI-03.10 — Implementar a conclusão do upload
+- [x] SI-03.11 — Endpoint POST /videos
+- [x] SI-03.12 — Endpoint GET /videos/:slug/upload
+- [x] SI-03.13 — Endpoint POST /videos/:slug/upload/part-urls
+- [x] SI-03.14 — Endpoint POST /videos/:slug/upload/complete
+- [x] SI-03.15 — Criar o FfmpegService
+- [x] SI-03.16 — Implementar o processamento do vídeo
+- [x] SI-03.17 — Criar o consumidor da fila
+- [x] SI-03.18 — Subir o worker no Docker Compose
+- [x] SI-03.19 — Implementar o acesso público ao vídeo
+- [x] SI-03.20 — Endpoint GET /videos/:slug
+- [x] SI-03.21 — Endpoint GET /videos/:slug/stream
+- [x] SI-03.22 — Endpoint GET /videos/:slug/download
+- [x] SI-03.23 — Atualizar o contrato OpenAPI e a documentação
 
 **Full test suites** (dentro do contêiner `nestjs-api`):
 
