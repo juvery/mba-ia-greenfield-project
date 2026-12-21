@@ -23,6 +23,7 @@ import { StartedUploadDto } from './dto/started-upload.dto';
 import { UploadProgressDto } from './dto/upload-progress.dto';
 import { CreatePartUrlsDto } from './dto/create-part-urls.dto';
 import { PartUrlsDto } from './dto/part-urls.dto';
+import { VideoStatusDto } from './dto/video-status.dto';
 import { VideoSlugPipe } from './video-slug.pipe';
 import { VideoUploadsService } from './video-uploads.service';
 
@@ -143,5 +144,46 @@ export class VideosController {
     @Body() dto: CreatePartUrlsDto,
   ): Promise<PartUrlsDto> {
     return this.videoUploadsService.signParts(user.sub, slug, dto.part_numbers);
+  }
+
+  @Post(':slug/upload/complete')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({
+    summary: 'Complete an upload',
+    description:
+      'Checks the parts, assembles the file and requests its processing in the background. Can be repeated while the video is processing.',
+  })
+  @ApiResponse({
+    status: 202,
+    description: 'File assembled and processing requested',
+    type: VideoStatusDto,
+  })
+  @ApiResponse({ status: 401, description: 'Missing or invalid token' })
+  @ApiResponse({
+    status: 403,
+    description: 'Video belongs to another channel',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Parts missing, or video already processed',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 410,
+    description: 'Upload expired',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async completeUpload(
+    @CurrentUser() user: JwtPayload,
+    @Param('slug', VideoSlugPipe) slug: string,
+  ): Promise<VideoStatusDto> {
+    return this.videoUploadsService.complete(user.sub, slug);
   }
 }

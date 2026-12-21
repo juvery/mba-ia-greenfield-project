@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 14/23 completed
+**SIs:** 15/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -168,4 +168,7 @@
 - **Observations:** none
 - **Status:** completed
 - **Tests:** 11/11 (test/videos-upload-part-urls.e2e-spec.ts)
+- **Observations:** none
+- **Status:** completed
+- **Tests:** 7/7 (test/videos-upload-complete.e2e-spec.ts)
 - **Observations:** none
