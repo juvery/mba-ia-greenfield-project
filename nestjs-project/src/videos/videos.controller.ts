@@ -248,4 +248,34 @@ export class VideosController {
     const url = await this.videoPlaybackService.getStreamUrl(slug);
     return { url, statusCode: HttpStatus.FOUND };
   }
+
+  @Public()
+  @Get(':slug/download')
+  @Header('Cache-Control', 'no-store')
+  @Redirect()
+  @ApiOperation({
+    summary: 'Download a video',
+    description:
+      'Redirects to a temporary address in the storage, which answers with the original file as an attachment.',
+  })
+  @ApiResponse({
+    status: 302,
+    description: 'Redirect to the file in the storage, valid for 6 hours',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Video is not ready',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async download(
+    @Param('slug', VideoSlugPipe) slug: string,
+  ): Promise<HttpRedirectResponse> {
+    const url = await this.videoPlaybackService.getDownloadUrl(slug);
+    return { url, statusCode: HttpStatus.FOUND };
+  }
 }
