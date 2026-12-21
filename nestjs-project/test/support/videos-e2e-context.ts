@@ -14,6 +14,7 @@ import { StorageService } from '../../src/storage/storage.service';
 import { cleanAllTables } from '../../src/test/create-test-data-source';
 import { createUserWithChannel } from '../../src/test/create-user-with-channel';
 import { cleanTestStorage } from '../../src/test/test-storage';
+import type { StartedUploadDto } from '../../src/videos/dto/started-upload.dto';
 import { Video } from '../../src/videos/entities/video.entity';
 import { VIDEO_PROCESSING_QUEUE } from '../../src/videos/video-processing.constants';
 
@@ -71,6 +72,52 @@ export class VideosE2eContext {
   async close(): Promise<void> {
     await this.clean();
     await this.app.close();
+  }
+
+  /** Starts an upload through the API and returns the slug of the draft. */
+  async startUpload(member: TestMember, sizeBytes: number): Promise<string> {
+    const response = await this.http
+      .post('/videos')
+      .set('Authorization', member.authorization)
+      .send({
+        filename: 'video.mp4',
+        content_type: 'video/mp4',
+        size_bytes: sizeBytes,
+      })
+      .expect(201);
+    return bodyOf<StartedUploadDto>(response).slug;
+  }
+
+  /** Sends one part to the storage, as a client would. */
+  async sendPart(
+    slug: string,
+    partNumber: number,
+    body: Buffer,
+  ): Promise<void> {
+    const { video_key, upload_id } = await this.videoRepository.findOneOrFail({
+      where: { slug },
+      select: { id: true, video_key: true, upload_id: true },
+    });
+    const url = await this.storage.signPartUrl({
+      key: video_key,
+      uploadId: upload_id,
+      partNumber,
+      sizeBytes: body.length,
+      expiresInSeconds: 60,
+    });
+    const { status } = await fetch(url, {
+      method: 'PUT',
+      body: new Uint8Array(body),
+    });
+    if (status !== 200) throw new Error(`Storage answered ${status}`);
+  }
+
+  /** Pretends the upload started 7 days and 1 minute ago. */
+  async expireUpload(slug: string): Promise<void> {
+    await this.videoRepository.query(
+      `UPDATE videos SET created_at = created_at - INTERVAL '7 days 1 minute' WHERE slug = $1`,
+      [slug],
+    );
   }
 
   /** Confirmed user with a channel and a valid access token. */

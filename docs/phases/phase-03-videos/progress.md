@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 11/23 completed
+**SIs:** 12/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -159,3 +159,7 @@
 - **Tests:** 12/12 (test/videos-create.e2e-spec.ts)
 - **Observations:**
   - The body also refuses control characters: PostgreSQL does not store NUL, and the request would end in a 500.
+- **Status:** completed
+- **Tests:** 15/15 (test/videos-upload-status.e2e-spec.ts, video-slug.pipe.spec.ts)
+- **Observations:**
+  - `VideoSlugPipe` was added: an identifier with a NUL character reached PostgreSQL and would end in a 500; a malformed one is now a 404.
