@@ -1,0 +1,119 @@
+# phase-03-videos — Progress
+
+**Status:** in_progress
+**SIs:** 0/23 completed
+
+### SI-03.1 — Corrigir a base de qualidade herdada
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.2 — Instalar dependências e criar configurações de storage e fila
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.3 — Adicionar Redis, storage e FFmpeg ao Docker Compose
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.4 — Criar a entidade Video e a migration
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.5 — Criar o StorageService
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.6 — Criar a fila de processamento
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.7 — Criar as regras de identidade, posse e erros de vídeo
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.8 — Implementar o início do upload
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.9 — Implementar a retomada do upload
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.10 — Implementar a conclusão do upload
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.11 — Endpoint POST /videos
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.12 — Endpoint GET /videos/:slug/upload
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.13 — Endpoint POST /videos/:slug/upload/part-urls
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.14 — Endpoint POST /videos/:slug/upload/complete
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.15 — Criar o FfmpegService
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.16 — Implementar o processamento do vídeo
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.17 — Criar o consumidor da fila
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.18 — Subir o worker no Docker Compose
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.19 — Implementar o acesso público ao vídeo
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.20 — Endpoint GET /videos/:slug
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.21 — Endpoint GET /videos/:slug/stream
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.22 — Endpoint GET /videos/:slug/download
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-03.23 — Atualizar o contrato OpenAPI e a documentação
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
