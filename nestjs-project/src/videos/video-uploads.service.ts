@@ -10,6 +10,7 @@ import {
   NotVideoOwnerException,
   UploadAlreadyCompletedException,
   UploadExpiredException,
+  UploadIncompleteException,
   VideoNotFoundException,
 } from '../common/exceptions/domain.exception';
 import { MultipartUploadNotFoundError } from '../storage/storage.errors';
@@ -18,8 +19,10 @@ import type { UploadedPart } from '../storage/storage.types';
 import type { PartUrlsDto } from './dto/part-urls.dto';
 import type { StartedUploadDto } from './dto/started-upload.dto';
 import type { UploadProgressDto } from './dto/upload-progress.dto';
+import type { VideoStatusDto } from './dto/video-status.dto';
 import { Video, VideoStatus } from './entities/video.entity';
 import { countParts, partSize } from './upload-parts.util';
+import { VideoProcessingQueue } from './video-processing.queue';
 import { generateVideoSlug } from './video-slug';
 import {
   type AcceptedContentType,
@@ -47,6 +50,7 @@ export class VideoUploadsService {
     private readonly videoRepository: Repository<Video>,
     private readonly channelsService: ChannelsService,
     private readonly storageService: StorageService,
+    private readonly videoProcessingQueue: VideoProcessingQueue,
   ) {}
 
   /** Registers the video as a draft and opens its upload in the storage. */
@@ -142,6 +146,48 @@ export class VideoUploadsService {
     return { parts, urls_expire_at: urlsExpireAt };
   }
 
+  /**
+   * Assembles the file and asks for its processing. Can be repeated: a crash
+   * between the storage, the database and the queue is recovered by calling it
+   * again.
+   */
+  async complete(userId: string, slug: string): Promise<VideoStatusDto> {
+    const video = await this.findOwnVideo(userId, slug);
+    if (video.status !== VideoStatus.PROCESSING) {
+      assertAcceptsUpload(video);
+      await this.assembleFile(video);
+      // Conditional: a concurrent call may already have moved it forward
+      await this.videoRepository.update(
+        { id: video.id, status: VideoStatus.DRAFT },
+        { status: VideoStatus.PROCESSING },
+      );
+    }
+    await this.videoProcessingQueue.enqueue(video.id);
+
+    return {
+      slug: video.slug,
+      title: video.title,
+      status: VideoStatus.PROCESSING,
+    };
+  }
+
+  private async assembleFile(video: Video): Promise<void> {
+    const { video_key: key, upload_id: uploadId, size_bytes: size } = video;
+    try {
+      const parts = await this.storageService.listParts(key, uploadId);
+      if (!isCompleteSet(parts, size)) throw new UploadIncompleteException();
+      await this.storageService.completeMultipartUpload(key, uploadId, parts);
+    } catch (error) {
+      if (!(error instanceof MultipartUploadNotFoundError)) throw error;
+      // Either the storage discarded it, or an earlier call already assembled
+      // the file; the size check below tells them apart
+    }
+
+    if ((await this.storageService.getObjectSize(key)) !== size) {
+      throw new UploadExpiredException();
+    }
+  }
+
   private async findOwnVideo(userId: string, slug: string): Promise<Video> {
     const video = await this.videoRepository.findOne({
       where: { slug },
@@ -214,6 +260,17 @@ export class VideoUploadsService {
 
 function titleFromFilename(filename: string): string {
   return parse(filename).name || filename;
+}
+
+function isCompleteSet(parts: UploadedPart[], sizeBytes: number): boolean {
+  return (
+    parts.length === countParts(sizeBytes) &&
+    parts.every(
+      (part, index) =>
+        part.partNumber === index + 1 &&
+        part.sizeBytes === partSize(part.partNumber, sizeBytes),
+    )
+  );
 }
 
 function assertAcceptsUpload(video: Video): void {

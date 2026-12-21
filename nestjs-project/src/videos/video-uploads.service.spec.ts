@@ -6,11 +6,13 @@ import {
   NotVideoOwnerException,
   UploadAlreadyCompletedException,
   UploadExpiredException,
+  UploadIncompleteException,
   VideoNotFoundException,
 } from '../common/exceptions/domain.exception';
 import { MultipartUploadNotFoundError } from '../storage/storage.errors';
 import { StorageService } from '../storage/storage.service';
 import { Video, VideoStatus } from './entities/video.entity';
+import { VideoProcessingQueue } from './video-processing.queue';
 import { StartUploadInput, VideoUploadsService } from './video-uploads.service';
 
 const CREATED_AT = new Date('2026-12-21T12:00:00Z');
@@ -53,6 +55,7 @@ describe('VideoUploadsService', () => {
     create: jest.fn(),
     insert: jest.fn(),
     findOne: jest.fn(),
+    update: jest.fn(),
   };
   const channelsService = { findByUserId: jest.fn() };
   const storageService = {
@@ -60,7 +63,10 @@ describe('VideoUploadsService', () => {
     abortMultipartUpload: jest.fn(),
     listParts: jest.fn(),
     signPartUrl: jest.fn(),
+    completeMultipartUpload: jest.fn(),
+    getObjectSize: jest.fn(),
   };
+  const videoProcessingQueue = { enqueue: jest.fn() };
   let service: VideoUploadsService;
 
   beforeEach(() => {
@@ -75,6 +81,7 @@ describe('VideoUploadsService', () => {
       videoRepository as unknown as Repository<Video>,
       channelsService as unknown as ChannelsService,
       storageService as unknown as StorageService,
+      videoProcessingQueue as unknown as VideoProcessingQueue,
     );
   });
 
@@ -237,6 +244,107 @@ describe('VideoUploadsService', () => {
         InvalidPartNumberException,
       );
       expect(storageService.signPartUrl).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('complete', () => {
+    const parts = [
+      { partNumber: 1, sizeBytes: PART_SIZE, etag: '"1"' },
+      { partNumber: 2, sizeBytes: 1, etag: '"2"' },
+    ];
+
+    beforeEach(() => {
+      videoRepository.findOne.mockResolvedValue(buildVideo());
+      storageService.listParts.mockResolvedValue(parts);
+      storageService.getObjectSize.mockResolvedValue(PART_SIZE + 1);
+    });
+
+    it('should assemble the file, change the status and only then enqueue', async () => {
+      const result = await service.complete(USER_ID, SLUG);
+
+      expect(result).toEqual({
+        slug: SLUG,
+        title: 'Video',
+        status: VideoStatus.PROCESSING,
+      });
+      expect(videoRepository.update).toHaveBeenCalledWith(
+        { id: 'video-id', status: VideoStatus.DRAFT },
+        { status: VideoStatus.PROCESSING },
+      );
+      expect(videoProcessingQueue.enqueue).toHaveBeenCalledWith('video-id');
+      const [assembled] =
+        storageService.completeMultipartUpload.mock.invocationCallOrder;
+      const [updated] = videoRepository.update.mock.invocationCallOrder;
+      const [enqueued] = videoProcessingQueue.enqueue.mock.invocationCallOrder;
+      expect(assembled).toBeLessThan(updated);
+      expect(updated).toBeLessThan(enqueued);
+    });
+
+    it('should only enqueue again when the video is already processing', async () => {
+      videoRepository.findOne.mockResolvedValue(
+        buildVideo({
+          status: VideoStatus.PROCESSING,
+          created_at: new Date(Date.now() - 30 * DAY_MS),
+        }),
+      );
+
+      await service.complete(USER_ID, SLUG);
+
+      expect(storageService.listParts).not.toHaveBeenCalled();
+      expect(videoRepository.update).not.toHaveBeenCalled();
+      expect(videoProcessingQueue.enqueue).toHaveBeenCalledWith('video-id');
+    });
+
+    it.each([VideoStatus.READY, VideoStatus.ERROR])(
+      'should refuse a video in %s',
+      async (status) => {
+        videoRepository.findOne.mockResolvedValue(buildVideo({ status }));
+
+        await expect(service.complete(USER_ID, SLUG)).rejects.toThrow(
+          UploadAlreadyCompletedException,
+        );
+        expect(videoProcessingQueue.enqueue).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      ['a part is missing', [parts[0]]],
+      ['a part has the wrong size', [parts[0], { ...parts[1], sizeBytes: 2 }]],
+      [
+        'the parts are not consecutive',
+        [parts[0], { ...parts[1], partNumber: 3 }],
+      ],
+    ])('should refuse when %s', async (_reason, uploaded) => {
+      storageService.listParts.mockResolvedValue(uploaded);
+
+      await expect(service.complete(USER_ID, SLUG)).rejects.toThrow(
+        UploadIncompleteException,
+      );
+      expect(storageService.completeMultipartUpload).not.toHaveBeenCalled();
+      expect(videoRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('should go on when an earlier call had already assembled the file', async () => {
+      storageService.listParts.mockRejectedValue(
+        new MultipartUploadNotFoundError('key'),
+      );
+
+      await service.complete(USER_ID, SLUG);
+
+      expect(videoRepository.update).toHaveBeenCalledTimes(1);
+      expect(videoProcessingQueue.enqueue).toHaveBeenCalledTimes(1);
+    });
+
+    it('should report as expired when neither the upload nor the file exist', async () => {
+      storageService.listParts.mockRejectedValue(
+        new MultipartUploadNotFoundError('key'),
+      );
+      storageService.getObjectSize.mockResolvedValue(null);
+
+      await expect(service.complete(USER_ID, SLUG)).rejects.toThrow(
+        UploadExpiredException,
+      );
+      expect(videoRepository.update).not.toHaveBeenCalled();
     });
   });
 });
