@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 3/23 completed
+**SIs:** 4/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -130,3 +130,7 @@
 - **Tests:** no tests
 - **Observations:**
   - The image tag of MinIO on Docker Hub is no longer published; the Chainguard image is pinned by digest.
+- **Status:** completed
+- **Tests:** 155/155 (full suite; video.entity.integration-spec.ts, migrations.integration-spec.ts)
+- **Observations:**
+  - The test suites that list entities by hand now include `Video`, because `Channel` references it.
