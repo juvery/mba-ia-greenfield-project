@@ -5,13 +5,25 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChannelsService } from '../channels/channels.service';
 import { isUniqueViolationOnColumn } from '../common/database/unique-violation.util';
+import {
+  InvalidPartNumberException,
+  NotVideoOwnerException,
+  UploadAlreadyCompletedException,
+  UploadExpiredException,
+  VideoNotFoundException,
+} from '../common/exceptions/domain.exception';
+import { MultipartUploadNotFoundError } from '../storage/storage.errors';
 import { StorageService } from '../storage/storage.service';
+import type { UploadedPart } from '../storage/storage.types';
+import type { PartUrlsDto } from './dto/part-urls.dto';
 import type { StartedUploadDto } from './dto/started-upload.dto';
+import type { UploadProgressDto } from './dto/upload-progress.dto';
 import { Video, VideoStatus } from './entities/video.entity';
-import { countParts } from './upload-parts.util';
+import { countParts, partSize } from './upload-parts.util';
 import { generateVideoSlug } from './video-slug';
 import {
   type AcceptedContentType,
+  PART_URL_EXPIRY_SECONDS,
   UPLOAD_LIFETIME_MS,
   UPLOAD_PART_SIZE_BYTES,
 } from './videos.constants';
@@ -83,6 +95,94 @@ export class VideoUploadsService {
     };
   }
 
+  /** What the storage already has, so the client can send only the rest. */
+  async getProgress(userId: string, slug: string): Promise<UploadProgressDto> {
+    const video = await this.findOwnDraft(userId, slug);
+    const parts = await this.listUploadedParts(video);
+
+    return {
+      part_size_bytes: UPLOAD_PART_SIZE_BYTES,
+      part_count: countParts(video.size_bytes),
+      uploaded_parts: parts.map(({ partNumber, sizeBytes }) => ({
+        part_number: partNumber,
+        size_bytes: sizeBytes,
+      })),
+      upload_expires_at: uploadExpiresAt(video),
+    };
+  }
+
+  /** Signs the addresses that receive the given parts, straight in the storage. */
+  async signParts(
+    userId: string,
+    slug: string,
+    partNumbers: number[],
+  ): Promise<PartUrlsDto> {
+    const video = await this.findOwnDraft(userId, slug);
+    const partCount = countParts(video.size_bytes);
+    if (partNumbers.some((number) => number < 1 || number > partCount)) {
+      throw new InvalidPartNumberException(partCount);
+    }
+    // Refuses to sign parts of an upload the storage has already discarded
+    await this.listUploadedParts(video);
+
+    const urlsExpireAt = new Date(Date.now() + PART_URL_EXPIRY_SECONDS * 1000);
+    const parts = await Promise.all(
+      partNumbers.map(async (partNumber) => {
+        const sizeBytes = partSize(partNumber, video.size_bytes);
+        const url = await this.storageService.signPartUrl({
+          key: video.video_key,
+          uploadId: video.upload_id,
+          partNumber,
+          sizeBytes,
+          expiresInSeconds: PART_URL_EXPIRY_SECONDS,
+        });
+        return { part_number: partNumber, url, size_bytes: sizeBytes };
+      }),
+    );
+    return { parts, urls_expire_at: urlsExpireAt };
+  }
+
+  private async findOwnVideo(userId: string, slug: string): Promise<Video> {
+    const video = await this.videoRepository.findOne({
+      where: { slug },
+      relations: { channel: true },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        status: true,
+        size_bytes: true,
+        video_key: true,
+        upload_id: true,
+        created_at: true,
+        channel: { id: true, user_id: true },
+      },
+    });
+    if (!video) throw new VideoNotFoundException();
+    if (video.channel.user_id !== userId) throw new NotVideoOwnerException();
+    return video;
+  }
+
+  private async findOwnDraft(userId: string, slug: string): Promise<Video> {
+    const video = await this.findOwnVideo(userId, slug);
+    assertAcceptsUpload(video);
+    return video;
+  }
+
+  private async listUploadedParts(video: Video): Promise<UploadedPart[]> {
+    try {
+      return await this.storageService.listParts(
+        video.video_key,
+        video.upload_id,
+      );
+    } catch (error) {
+      if (error instanceof MultipartUploadNotFoundError) {
+        throw new UploadExpiredException();
+      }
+      throw error;
+    }
+  }
+
   private async insertDraft(draft: Partial<Video>): Promise<Video> {
     for (let attempt = 1; ; attempt++) {
       const video = this.videoRepository.create({
@@ -114,6 +214,16 @@ export class VideoUploadsService {
 
 function titleFromFilename(filename: string): string {
   return parse(filename).name || filename;
+}
+
+function assertAcceptsUpload(video: Video): void {
+  if (video.status !== VideoStatus.DRAFT) {
+    throw new UploadAlreadyCompletedException();
+  }
+  // The storage only cleans up from time to time, so the deadline is kept here
+  if (uploadExpiresAt(video).getTime() <= Date.now()) {
+    throw new UploadExpiredException();
+  }
 }
 
 function uploadExpiresAt(video: Pick<Video, 'created_at'>): Date {

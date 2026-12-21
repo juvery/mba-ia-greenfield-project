@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource, Repository } from 'typeorm';
 import { AppModule } from '../app.module';
 import { Channel } from '../channels/entities/channel.entity';
+import { UploadExpiredException } from '../common/exceptions/domain.exception';
 import { cleanAllTables } from '../test/create-test-data-source';
 import { createUserWithChannel } from '../test/create-user-with-channel';
 import { cleanTestStorage, listOpenUploads } from '../test/test-storage';
@@ -77,6 +78,71 @@ describe('VideoUploadsService (integration)', () => {
 
       await expect(videoRepository.count()).resolves.toBe(0);
       await expect(listOpenUploads()).resolves.toEqual([]);
+    });
+  });
+
+  describe('getProgress and signParts', () => {
+    const PART_SIZE = 64 * 1024 ** 2;
+
+    async function startTwoParts(): Promise<string> {
+      const { slug } = await service.start(owner.user.id, {
+        filename: 'video.mp4',
+        content_type: 'video/mp4',
+        size_bytes: PART_SIZE + 10,
+      });
+      return slug;
+    }
+
+    async function sendPart(
+      slug: string,
+      partNumber: number,
+      size: number,
+    ): Promise<number> {
+      const { parts } = await service.signParts(owner.user.id, slug, [
+        partNumber,
+      ]);
+      const { status } = await fetch(parts[0].url, {
+        method: 'PUT',
+        body: new Uint8Array(size),
+      });
+      return status;
+    }
+
+    it('should resume an upload, sending only the missing part', async () => {
+      const slug = await startTwoParts();
+      await sendPart(slug, 1, PART_SIZE);
+
+      const interrupted = await service.getProgress(owner.user.id, slug);
+      const status = await sendPart(slug, 2, 10);
+      const resumed = await service.getProgress(owner.user.id, slug);
+
+      expect(interrupted.part_count).toBe(2);
+      expect(interrupted.uploaded_parts).toEqual([
+        { part_number: 1, size_bytes: PART_SIZE },
+      ]);
+      expect(status).toBe(200);
+      expect(resumed.uploaded_parts).toEqual([
+        { part_number: 1, size_bytes: PART_SIZE },
+        { part_number: 2, size_bytes: 10 },
+      ]);
+    });
+
+    it('should accept only the remaining size in the last part', async () => {
+      const slug = await startTwoParts();
+
+      await expect(sendPart(slug, 2, 11)).resolves.toBe(403);
+      await expect(
+        service.getProgress(owner.user.id, slug),
+      ).resolves.toMatchObject({ uploaded_parts: [] });
+    });
+
+    it('should report an upload discarded by the storage as expired', async () => {
+      const slug = await startTwoParts();
+      await cleanTestStorage();
+
+      await expect(service.getProgress(owner.user.id, slug)).rejects.toThrow(
+        UploadExpiredException,
+      );
     });
   });
 });

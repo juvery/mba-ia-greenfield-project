@@ -1,5 +1,14 @@
+import { Logger } from '@nestjs/common';
 import { QueryFailedError, Repository } from 'typeorm';
 import { ChannelsService } from '../channels/channels.service';
+import {
+  InvalidPartNumberException,
+  NotVideoOwnerException,
+  UploadAlreadyCompletedException,
+  UploadExpiredException,
+  VideoNotFoundException,
+} from '../common/exceptions/domain.exception';
+import { MultipartUploadNotFoundError } from '../storage/storage.errors';
 import { StorageService } from '../storage/storage.service';
 import { Video, VideoStatus } from './entities/video.entity';
 import { StartUploadInput, VideoUploadsService } from './video-uploads.service';
@@ -13,6 +22,25 @@ const input: StartUploadInput = {
   size_bytes: 1_000,
 };
 
+const SLUG = 'abcdefghijk';
+const PART_SIZE = 64 * 1024 ** 2;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function buildVideo(overrides: Partial<Video> = {}): Partial<Video> {
+  return {
+    id: 'video-id',
+    slug: SLUG,
+    title: 'Video',
+    status: VideoStatus.DRAFT,
+    size_bytes: PART_SIZE + 1,
+    video_key: 'videos/video-id/original',
+    upload_id: 'upload-id',
+    created_at: new Date(),
+    channel: { id: 'channel-id', user_id: USER_ID } as Video['channel'],
+    ...overrides,
+  };
+}
+
 function slugCollision(): QueryFailedError {
   return Object.assign(new QueryFailedError('INSERT', [], new Error()), {
     code: '23505',
@@ -24,11 +52,14 @@ describe('VideoUploadsService', () => {
   const videoRepository = {
     create: jest.fn(),
     insert: jest.fn(),
+    findOne: jest.fn(),
   };
   const channelsService = { findByUserId: jest.fn() };
   const storageService = {
     createMultipartUpload: jest.fn(),
     abortMultipartUpload: jest.fn(),
+    listParts: jest.fn(),
+    signPartUrl: jest.fn(),
   };
   let service: VideoUploadsService;
 
@@ -92,6 +123,7 @@ describe('VideoUploadsService', () => {
     });
 
     it('should abort the upload and keep the original error when saving fails', async () => {
+      jest.spyOn(Logger.prototype, 'error').mockReturnValue(undefined);
       const failure = new Error('database unavailable');
       videoRepository.insert.mockRejectedValue(failure);
       storageService.abortMultipartUpload.mockRejectedValue(
@@ -104,6 +136,107 @@ describe('VideoUploadsService', () => {
         expect.stringMatching(/^videos\/[0-9a-f-]{36}\/original$/),
         'upload-id',
       );
+    });
+  });
+
+  describe('getProgress and signParts', () => {
+    beforeEach(() => {
+      storageService.listParts.mockResolvedValue([]);
+      storageService.signPartUrl.mockImplementation(
+        ({ partNumber }: { partNumber: number }) =>
+          Promise.resolve(`http://storage/${partNumber}`),
+      );
+    });
+
+    const operations: [string, () => Promise<unknown>][] = [
+      ['getProgress', () => service.getProgress(USER_ID, SLUG)],
+      ['signParts', () => service.signParts(USER_ID, SLUG, [1])],
+    ];
+
+    describe.each(operations)('%s', (_name, operation) => {
+      it('should refuse an unknown slug', async () => {
+        videoRepository.findOne.mockResolvedValue(null);
+
+        await expect(operation()).rejects.toThrow(VideoNotFoundException);
+      });
+
+      it('should refuse a video of another channel', async () => {
+        videoRepository.findOne.mockResolvedValue(
+          buildVideo({
+            channel: { id: 'other', user_id: 'other' } as Video['channel'],
+          }),
+        );
+
+        await expect(operation()).rejects.toThrow(NotVideoOwnerException);
+      });
+
+      it.each([VideoStatus.PROCESSING, VideoStatus.READY, VideoStatus.ERROR])(
+        'should refuse a video in %s',
+        async (status) => {
+          videoRepository.findOne.mockResolvedValue(buildVideo({ status }));
+
+          await expect(operation()).rejects.toThrow(
+            UploadAlreadyCompletedException,
+          );
+        },
+      );
+
+      it('should refuse a draft started 7 days ago without asking the storage', async () => {
+        videoRepository.findOne.mockResolvedValue(
+          buildVideo({ created_at: new Date(Date.now() - 7 * DAY_MS) }),
+        );
+
+        await expect(operation()).rejects.toThrow(UploadExpiredException);
+        expect(storageService.listParts).not.toHaveBeenCalled();
+      });
+
+      it('should report an upload discarded by the storage as expired', async () => {
+        videoRepository.findOne.mockResolvedValue(buildVideo());
+        storageService.listParts.mockRejectedValue(
+          new MultipartUploadNotFoundError('key'),
+        );
+
+        await expect(operation()).rejects.toThrow(UploadExpiredException);
+      });
+
+      it('should let other storage failures through', async () => {
+        const failure = new Error('storage unavailable');
+        videoRepository.findOne.mockResolvedValue(buildVideo());
+        storageService.listParts.mockRejectedValue(failure);
+
+        await expect(operation()).rejects.toBe(failure);
+      });
+    });
+
+    it('should sign the exact size of each part for 1 hour', async () => {
+      videoRepository.findOne.mockResolvedValue(buildVideo());
+      const before = Date.now();
+
+      const result = await service.signParts(USER_ID, SLUG, [2, 1]);
+
+      expect(result.parts).toEqual([
+        { part_number: 2, url: 'http://storage/2', size_bytes: 1 },
+        { part_number: 1, url: 'http://storage/1', size_bytes: PART_SIZE },
+      ]);
+      expect(storageService.signPartUrl).toHaveBeenCalledWith({
+        key: 'videos/video-id/original',
+        uploadId: 'upload-id',
+        partNumber: 2,
+        sizeBytes: 1,
+        expiresInSeconds: 3600,
+      });
+      expect(result.urls_expire_at.getTime() - before).toBeGreaterThanOrEqual(
+        3_600_000,
+      );
+    });
+
+    it('should refuse a part beyond the end of the file', async () => {
+      videoRepository.findOne.mockResolvedValue(buildVideo());
+
+      await expect(service.signParts(USER_ID, SLUG, [1, 3])).rejects.toThrow(
+        InvalidPartNumberException,
+      );
+      expect(storageService.signPartUrl).not.toHaveBeenCalled();
     });
   });
 });
