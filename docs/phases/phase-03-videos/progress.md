@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 12/23 completed
+**SIs:** 14/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -163,3 +163,9 @@
 - **Tests:** 15/15 (test/videos-upload-status.e2e-spec.ts, video-slug.pipe.spec.ts)
 - **Observations:**
   - `VideoSlugPipe` was added: an identifier with a NUL character reached PostgreSQL and would end in a 500; a malformed one is now a 404.
+- **Status:** completed
+- **Tests:** 12/12 (test/videos-upload-part-urls.e2e-spec.ts)
+- **Observations:** none
+- **Status:** completed
+- **Tests:** 11/11 (test/videos-upload-part-urls.e2e-spec.ts)
+- **Observations:** none

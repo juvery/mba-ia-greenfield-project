@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -13,6 +21,8 @@ import { ApiErrorEnvelope } from '../common/openapi/api-error-envelope.dto';
 import { CreateVideoDto } from './dto/create-video.dto';
 import { StartedUploadDto } from './dto/started-upload.dto';
 import { UploadProgressDto } from './dto/upload-progress.dto';
+import { CreatePartUrlsDto } from './dto/create-part-urls.dto';
+import { PartUrlsDto } from './dto/part-urls.dto';
 import { VideoSlugPipe } from './video-slug.pipe';
 import { VideoUploadsService } from './video-uploads.service';
 
@@ -86,5 +96,52 @@ export class VideosController {
     @Param('slug', VideoSlugPipe) slug: string,
   ): Promise<UploadProgressDto> {
     return this.videoUploadsService.getProgress(user.sub, slug);
+  }
+
+  @Post(':slug/upload/part-urls')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({
+    summary: 'Get addresses to send parts of the file',
+    description:
+      'Signs one address per requested part, valid for 1 hour. Each part is sent with a `PUT` straight to the storage and must have exactly the informed size. Addresses can be requested again without losing the parts already sent.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Signed addresses',
+    type: PartUrlsDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid list, or part beyond the end of the file',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({ status: 401, description: 'Missing or invalid token' })
+  @ApiResponse({
+    status: 403,
+    description: 'Video belongs to another channel',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Video not found',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Upload already completed',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  @ApiResponse({
+    status: 410,
+    description: 'Upload expired',
+    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
+  })
+  async createPartUrls(
+    @CurrentUser() user: JwtPayload,
+    @Param('slug', VideoSlugPipe) slug: string,
+    @Body() dto: CreatePartUrlsDto,
+  ): Promise<PartUrlsDto> {
+    return this.videoUploadsService.signParts(user.sub, slug, dto.part_numbers);
   }
 }
