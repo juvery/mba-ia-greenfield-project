@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 10/23 completed
+**SIs:** 11/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -155,3 +155,7 @@
 - **Status:** completed
 - **Tests:** 14/14 new (video-uploads.service.spec.ts, video-uploads.service.integration-spec.ts)
 - **Observations:** none
+- **Status:** completed
+- **Tests:** 12/12 (test/videos-create.e2e-spec.ts)
+- **Observations:**
+  - The body also refuses control characters: PostgreSQL does not store NUL, and the request would end in a 500.

@@ -7,6 +7,7 @@ import { Video } from './entities/video.entity';
 import { VIDEO_PROCESSING_QUEUE } from './video-processing.constants';
 import { VideoProcessingQueue } from './video-processing.queue';
 import { VideoUploadsService } from './video-uploads.service';
+import { VideosController } from './videos.controller';
 
 /** API side of the videos domain. The queue consumer lives in WorkerModule. */
 @Module({
@@ -16,6 +17,7 @@ import { VideoUploadsService } from './video-uploads.service';
     ChannelsModule,
     StorageModule,
   ],
+  controllers: [VideosController],
   providers: [VideoProcessingQueue, VideoUploadsService],
 })
 export class VideosModule {}
