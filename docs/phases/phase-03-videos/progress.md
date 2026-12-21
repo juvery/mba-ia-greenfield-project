@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 17/23 completed
+**SIs:** 18/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -180,3 +180,8 @@
 - **Status:** completed
 - **Tests:** 10/10 (video-processing.service.spec.ts, video-processing.service.integration-spec.ts)
 - **Observations:** none
+- **Status:** completed
+- **Tests:** 13/13 (video-processing.processor.spec.ts, worker.module.integration-spec.ts)
+- **Observations:**
+  - The TypeORM connection moved from `AppModule` to `src/database/database.module.ts`, now shared by the API and the worker.
+  - If the database is down when the last attempt fails, the video stays in `processing`; completing the upload again enqueues it.
