@@ -22,7 +22,7 @@ Redireciona o player para o arquivo no storage, que atende trechos por `Range`.
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET /videos/:slug/stream sem Authorization, sem seguir o redirecionamento
@@ -32,7 +32,7 @@ Redireciona o player para o arquivo no storage, que atende trechos por `Range`.
 
 **Covers AC:** #2
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET em `Location` com `Range: bytes=0-99`
@@ -43,7 +43,7 @@ Redireciona o player para o arquivo no storage, que atende trechos por `Range`.
 
 **Covers AC:** #5
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. 11 chamadas a GET /videos/:slug/stream no mesmo minuto
@@ -57,7 +57,7 @@ Redireciona o player para o arquivo no storage, que atende trechos por `Range`.
 
 **Covers AC:** #3
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET /videos/:slug/stream em `draft`, `processing` e `error`, um caso por vez
@@ -67,7 +67,7 @@ Redireciona o player para o arquivo no storage, que atende trechos por `Range`.
 
 **Covers AC:** #4
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET /videos/aaaaaaaaaaa/stream

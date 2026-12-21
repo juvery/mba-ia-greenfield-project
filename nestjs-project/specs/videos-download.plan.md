@@ -22,7 +22,7 @@ Redireciona para o arquivo original no storage, entregue como anexo.
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET /videos/:slug/download sem Authorization, sem seguir o redirecionamento
@@ -32,7 +32,7 @@ Redireciona para o arquivo original no storage, entregue como anexo.
 
 **Covers AC:** #2
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET em `Location`
@@ -47,7 +47,7 @@ Redireciona para o arquivo original no storage, entregue como anexo.
 
 **Covers AC:** #3
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET /videos/:slug/download em `draft`, `processing` e `error`, um caso por vez
@@ -57,7 +57,7 @@ Redireciona para o arquivo original no storage, entregue como anexo.
 
 **Covers AC:** #4
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. GET /videos/aaaaaaaaaaa/download

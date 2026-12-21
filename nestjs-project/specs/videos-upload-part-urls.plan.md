@@ -22,7 +22,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. POST part-urls com `{ "part_numbers": [2] }`
@@ -34,7 +34,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #1
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. PUT na URL devolvida com um byte a mais
@@ -48,7 +48,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #2
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. POST part-urls com lista vazia, repetida, com 0 ou com 161, um caso por vez
@@ -58,7 +58,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #3
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. POST part-urls com `{ "part_numbers": [3] }`
@@ -68,7 +68,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #4
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. POST part-urls com o token do segundo usuário
@@ -78,7 +78,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #5
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. POST part-urls com `slug` inexistente, com o vídeo em `processing` e com `created_at` 7 dias e 1 minuto atrás, um caso por vez
@@ -88,7 +88,7 @@ Assina as URLs com que o cliente envia as partes direto ao storage.
 
 **Covers AC:** #6
 **Source:** auto
-**Last sync:** 2026-12-21T22:31:00Z
+**Last sync:** 2026-12-21T22:44:49Z
 
 **Steps:**
   1. POST part-urls sem Authorization

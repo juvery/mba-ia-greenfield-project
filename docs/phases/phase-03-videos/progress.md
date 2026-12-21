@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 1/23 completed
+**SIs:** 2/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -122,3 +122,7 @@
 - **Observations:**
   - The 150 lint errors were fixed with real types instead of `any`; no rule was turned off and no assertion was removed.
   - `migrations.integration-spec.ts` now uses `dropDatabase()`, which also removes the enum types that made it fail on a migrated database.
+- **Status:** completed
+- **Tests:** 8/8 (env.validation.integration-spec.ts)
+- **Observations:**
+  - `ioredis` installed on version 5: `typeorm` 0.3 refuses version 6. `library-refs.md` was corrected.
