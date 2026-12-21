@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 15/23 completed
+**SIs:** 16/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -172,3 +172,8 @@
 - **Status:** completed
 - **Tests:** 7/7 (test/videos-upload-complete.e2e-spec.ts)
 - **Observations:** none
+- **Status:** completed
+- **Tests:** 29/29 (ffmpeg.service.spec.ts, ffmpeg.service.integration-spec.ts)
+- **Observations:**
+  - A connection cut halfway also ends in ffprobe as "invalid data"; the service reads the error log to tell the two apart, otherwise a network failure would condemn a good file.
+  - A WebM without duration in its header, as some browsers record, is refused as invalid media, as the plan states.
