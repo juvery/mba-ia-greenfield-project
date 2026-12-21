@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 6/23 completed
+**SIs:** 7/23 completed
 
 ### SI-03.1 — Corrigir a base de qualidade herdada
 - **Status:** pending
@@ -142,3 +142,6 @@
 - **Tests:** 7/7 (queue.module.integration-spec.ts, videos.module.integration-spec.ts, video-processing.queue.integration-spec.ts)
 - **Observations:**
   - `@nestjs/bullmq` installed on version 11: version 12 is ESM only and Jest runs the project as CommonJS. `library-refs.md` was corrected.
+- **Status:** completed
+- **Tests:** 10/10 new (video-slug.spec.ts, channels.service.integration-spec.ts, domain-exception.filter.spec.ts)
+- **Observations:** none
