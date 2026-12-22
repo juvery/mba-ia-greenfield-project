@@ -119,6 +119,8 @@ docker compose exec nestjs-api npm run test:cov       # cobertura
 
 Sufixos: `*.spec.ts` (unitário), `*.integration-spec.ts` (integração com banco real), `*.e2e-spec.ts` (end-to-end). Testes de integração/e2e rodam com `--runInBand`.
 
+Os testes não tocam nos dados de desenvolvimento: usam banco (`streamtube_test`), bucket e fila próprios, com o banco recriado a cada execução. Uma trava recusa qualquer outro banco. Rode um comando de teste por vez.
+
 ### Frontend (Vitest + Playwright)
 
 ```bash

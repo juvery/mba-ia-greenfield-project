@@ -104,7 +104,11 @@ docker compose exec nestjs-api npm run test:e2e
 docker compose exec nestjs-api npx jest --runInBand src/videos
 ```
 
-The suites erase the tables of the development database. Storage and queue are separate: `src/test/setup-env.ts` points the tests to the bucket `streamtube-test` and to their own queue prefix, so a running `video-worker` never takes a test job.
+The suites never touch development data. They have their own database (`streamtube_test`), bucket (`streamtube-test`) and queue prefix, all set by `src/test/setup-env.ts`, so a running `video-worker` never takes a test job either.
+
+- `src/test/global-setup.ts` recreates `streamtube_test` and applies the migrations before each Jest command. It refuses to start while another run is connected.
+- `createTestDataSource()` and `cleanAllTables()` throw on any other database. Do not open a test connection nor erase tables without them.
+- When creating a migration, add its class to `src/test/all-migrations.ts`.
 
 Parallel execution causes FK violations, deadlocks, and cross-suite contamination because suites truncate or seed shared tables concurrently.
 
@@ -135,7 +139,8 @@ Conventions for **how to write** each kind of test (mocking patterns, AAA struct
 These settings are required in `package.json` (jest config) and `test/jest-e2e.json` for the project's tests to work correctly:
 
 - `setupFiles` starts with `dotenv/config` — without this, `.env` is not loaded inside the Jest process. `DB_HOST`, `JWT_SECRET`, etc. fall back to undefined or to the host's `localhost`, breaking container-to-container DNS.
-- `setupFiles` also has `src/test/setup-env.ts`, after `dotenv/config` — isolates the bucket and the queue prefix of the tests.
+- `globalSetup` is `src/test/global-setup.ts` — recreates the test database once per command.
+- `setupFiles` also has `src/test/setup-env.ts`, after `dotenv/config` — isolates the database, the bucket and the queue prefix of the tests.
 - `testRegex: '.*\\.(spec|integration-spec)\\.ts$'` — covers both unit (`*.spec.ts`) and integration (`*.integration-spec.ts`) suffixes.
 
 Do not add new test-file suffixes; if a new test type is needed, update the regex deliberately.

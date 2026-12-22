@@ -34,16 +34,7 @@ describe('User entity (integration)', () => {
   let userRepository: Repository<User>;
 
   beforeAll(async () => {
-    dataSource = new DataSource({
-      type: 'postgres',
-      host: process.env.DB_HOST ?? 'localhost',
-      port: Number(process.env.DB_PORT ?? 5432),
-      username: process.env.DB_USERNAME ?? 'streamtube',
-      password: process.env.DB_PASSWORD ?? 'streamtube',
-      database: process.env.DB_DATABASE ?? 'streamtube',
-      entities: [User],
-      synchronize: true, // OK for test setup — creates tables
-    });
+    dataSource = createTestDataSource([User]);
     await dataSource.initialize();
     userRepository = dataSource.getRepository(User);
   });
