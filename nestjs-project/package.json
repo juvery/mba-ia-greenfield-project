@@ -95,6 +95,7 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
+    "globalSetup": "<rootDir>/test/global-setup.ts",
     "setupFiles": [
       "dotenv/config",
       "<rootDir>/test/setup-env.ts"

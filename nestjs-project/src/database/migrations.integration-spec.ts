@@ -3,10 +3,8 @@ import { User } from '../users/entities/user.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { RefreshToken } from '../auth/entities/refresh-token.entity';
 import { VerificationToken } from '../auth/entities/verification-token.entity';
-import { CreateUsersAndChannels1775687773260 } from './migrations/1775687773260-CreateUsersAndChannels';
-import { CreateAuthTokens1777579850478 } from './migrations/1777579850478-CreateAuthTokens';
-import { CreateVideos1797893141182 } from './migrations/1797893141182-CreateVideos';
 import { Video } from '../videos/entities/video.entity';
+import { ALL_MIGRATIONS } from '../test/all-migrations';
 import { createTestDataSource } from '../test/create-test-data-source';
 
 const MANAGED_TABLES = [
@@ -25,11 +23,7 @@ describe('Database migrations (integration)', () => {
       [User, Channel, Video, RefreshToken, VerificationToken],
       {
         synchronize: false,
-        migrations: [
-          CreateUsersAndChannels1775687773260,
-          CreateAuthTokens1777579850478,
-          CreateVideos1797893141182,
-        ],
+        migrations: ALL_MIGRATIONS,
       },
     );
 
@@ -50,7 +44,7 @@ describe('Database migrations (integration)', () => {
   it('should apply all migrations and create all tables', async () => {
     const ranMigrations = await dataSource.runMigrations();
 
-    expect(ranMigrations).toHaveLength(3);
+    expect(ranMigrations).toHaveLength(ALL_MIGRATIONS.length);
 
     const result = await dataSource.query<{ table_name: string }[]>(
       `SELECT table_name FROM information_schema.tables
@@ -72,7 +66,9 @@ describe('Database migrations (integration)', () => {
   it('should apply all migrations again from an already migrated database', async () => {
     await dataSource.dropDatabase();
 
-    await expect(dataSource.runMigrations()).resolves.toHaveLength(3);
+    await expect(dataSource.runMigrations()).resolves.toHaveLength(
+      ALL_MIGRATIONS.length,
+    );
   });
 
   it('should revert the last migration and remove the videos table and its enum', async () => {

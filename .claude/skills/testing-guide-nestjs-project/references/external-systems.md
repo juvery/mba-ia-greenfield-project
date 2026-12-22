@@ -10,21 +10,17 @@ How each external system is handled in tests. These strategies were confirmed wi
 
 **Strategy:** Real database via the Docker `db` service (already in `compose.yaml`).
 
-**Connection config for tests:**
+**Isolation:** the suites run on their own database, `streamtube_test`. `src/test/global-setup.ts` recreates it and applies the migrations before each Jest command, and `src/test/setup-env.ts` points `DB_NAME` to it.
+
+**Connection for tests:** always through `createTestDataSource()` from `src/test/create-test-data-source.ts`. It uses the same configuration as the application and refuses any other database.
 ```typescript
-{
-  type: 'postgres',
-  host: process.env.DB_HOST ?? 'localhost',
-  port: Number(process.env.DB_PORT ?? 5432),
-  username: process.env.DB_USERNAME ?? 'streamtube',
-  password: process.env.DB_PASSWORD ?? 'streamtube',
-  database: process.env.DB_DATABASE ?? 'streamtube',
-  synchronize: true, // auto-create tables in test setup
-}
+dataSource = createTestDataSource([User, Channel, Video, RefreshToken, VerificationToken]);
+await dataSource.initialize();
 ```
 
 **Test isolation:**
-- Use `dataSource.query('DELETE FROM "table_name"')` to clean tables between tests
+- Use `cleanAllTables(dataSource)` from the same file to clean every table between tests; it also refuses any other database
+- When adding a table, add it to `cleanAllTables`; when adding a migration, add it to `src/test/all-migrations.ts`
 - Do NOT use `repository.delete({})` — throws `Empty criteria(s) are not allowed`
 - Alternative: `repository.clear()` (truncates the table)
 - For complex foreign key chains, delete in reverse dependency order or use `TRUNCATE ... CASCADE`
