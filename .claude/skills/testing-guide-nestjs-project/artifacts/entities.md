@@ -81,7 +81,7 @@ describe('User entity (integration)', () => {
 
 **Key points:**
 - Use a real PostgreSQL connection (the Docker `db` service)
-- Use `synchronize: true` in test setup to auto-create tables from entities
+- The tables come from the migrations, applied by `src/test/global-setup.ts`; never turn on `synchronize` (see `../references/gotchas.md`, item 5)
 - Clean up with `dataSource.query('DELETE FROM "table"')` — not `repository.delete({})`
 - Test constraints by attempting violations and expecting rejections
 - Test `select: false` by querying without explicit select and asserting the field is absent

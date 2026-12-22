@@ -86,20 +86,11 @@ If Jest still hangs, use `--forceExit` as a last resort, but investigate the lea
 
 ---
 
-## 5. TypeORM `synchronize: true` in tests creates tables but doesn't reset
+## 5. TypeORM `synchronize` in tests hides missing migrations and brings back a `pg` warning
 
-**Problem:** `synchronize: true` creates tables if they don't exist and adds new columns, but it does NOT drop tables or remove columns. If you rename a column in an entity, the old column persists in the test DB.
+**Problem:** With `synchronize: true` the tests create what the entities describe, so an entity changed without its migration passes in the tests and fails in the application. It also makes TypeORM read the existing tables, one query per `enum` column at the same time on one connection. With three `enum` columns or more, `pg` 8 warns `Calling client.query() when the client is already executing a query`, which will be an error in `pg` 9. TypeORM 0.3.31 only fixed the other queries of that step.
 
-**Fix:** For a clean slate, either:
-- Drop and recreate the test database before the test suite
-- Use `dataSource.synchronize(true)` which drops all tables and recreates (destructive — only in tests)
-
-```typescript
-beforeAll(async () => {
-  await dataSource.initialize();
-  await dataSource.synchronize(true); // drop + recreate all tables
-});
-```
+**Fix:** `createTestDataSource()` always sets `synchronize: false`. After changing an entity, generate the migration and add it to `src/test/all-migrations.ts`; `src/test/global-setup.ts` applies it to a new test database before each Jest command.
 
 ---
 

@@ -27,7 +27,7 @@ await dataSource.initialize();
 - Use `beforeEach` for cleanup to ensure each test starts with a clean state
 
 **Entity setup:**
-- Use `synchronize: true` in test DataSource to auto-create tables from entities
+- The tables come from the migrations, applied by `src/test/global-setup.ts`; never turn on `synchronize` (see `gotchas.md`, item 5)
 - For integration tests, import only the entities needed by the test — not all entities
 - For E2E tests, import `AppModule` which includes all entities via their domain modules
 
