@@ -5,7 +5,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Queue, Worker } from 'bullmq';
 import queueConfig from '../config/queue.config';
 import { QueueModule } from '../queue/queue.module';
-import { VIDEO_PROCESSING_QUEUE } from './video-processing.constants';
+import {
+  type ProcessVideoJobData,
+  VIDEO_PROCESSING_QUEUE,
+} from './video-processing.constants';
 import { VideoProcessingQueue } from './video-processing.queue';
 
 async function createQueueModule(): Promise<TestingModule> {
@@ -82,7 +85,9 @@ describe('VideoProcessingQueue (integration)', () => {
 
   it('should fail instead of waiting forever when Redis is unavailable', async () => {
     const stuckQueue = { add: () => new Promise(() => undefined) };
-    const producer = new VideoProcessingQueue(stuckQueue as unknown as Queue);
+    const producer = new VideoProcessingQueue(
+      stuckQueue as unknown as Queue<ProcessVideoJobData>,
+    );
     jest.useFakeTimers();
 
     const result = expect(producer.enqueue(randomUUID())).rejects.toThrow(
