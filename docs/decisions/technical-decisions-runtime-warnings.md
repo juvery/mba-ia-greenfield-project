@@ -33,6 +33,8 @@ An independent review of commit `14c953a` found two warnings while the tests ran
 
 **Decision:** Node 24.24.0, an LTS line supported until 2028-04-30. The image keeps Debian 12 and FFmpeg 5.1.9. This is independent from TD-02: the Jest update removes the warning on Node 25 as well.
 
+**Not chosen:** Node 26, LTS since 2026-10-28. It was not evaluated: Node 24 was enough to leave an unsupported version, and moving to a newer major line deserves its own change.
+
 **After pulling this change:** rebuild the image with `docker compose build` and run `npm install` in the container.
 
 **Known notice:** npm 11.21, shipped with this Node, lists the packages that have install scripts and are not in `allowScripts`. It is information about supply chain, not an error, and it was left visible.
