@@ -17,6 +17,10 @@ describe('test database protection', () => {
     expect(createTestDataSource([]).options.database).toBe('streamtube_test');
   });
 
+  it('should leave the tables to the migrations', () => {
+    expect(createTestDataSource([]).options.synchronize).toBe(false);
+  });
+
   it.each(['streamtube', 'production', ''])(
     'should refuse to open a data source on %j',
     (name) => {

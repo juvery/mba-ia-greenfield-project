@@ -36,7 +36,7 @@ describe('VideoProcessingService (integration)', () => {
   let video: Video;
 
   beforeAll(async () => {
-    dataSource = createTestDataSource(ALL_ENTITIES, { synchronize: false });
+    dataSource = createTestDataSource(ALL_ENTITIES);
     await dataSource.initialize();
     videoRepository = dataSource.getRepository(Video);
     module = await Test.createTestingModule({

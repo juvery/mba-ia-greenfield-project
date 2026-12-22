@@ -32,7 +32,7 @@ Distilled docs for the libraries decided in this phase, fetched through Context7
 
 - `@nestjs/bullmq` stays on version 11, the line of NestJS 11, which accepts BullMQ 3 to 6. Version 12 is published only as ES modules, and the project and Jest run as CommonJS.
 - `bullmq` 6 has `ioredis` >= 5 as a peer, so `ioredis` is installed explicitly. It stays on version 5 because `typeorm` 0.3 declares an optional peer `ioredis` ^5.0.4, and npm refuses version 6.
-- `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` are installed in the same version; both require Node >= 20 (the project uses Node 25).
+- `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` are installed in the same version; both require Node >= 20 (the project uses Node 24).
 
 ### @nestjs/bullmq
 

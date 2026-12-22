@@ -34,7 +34,6 @@ export default async function globalSetup(): Promise<void> {
   }
 
   const testDatabase = createTestDataSource([], {
-    synchronize: false,
     migrations: ALL_MIGRATIONS,
   });
   await testDatabase.initialize();
