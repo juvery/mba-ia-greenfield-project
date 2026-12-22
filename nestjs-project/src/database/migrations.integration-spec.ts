@@ -22,15 +22,13 @@ describe('Database migrations (integration)', () => {
     dataSource = createTestDataSource(
       [User, Channel, Video, RefreshToken, VerificationToken],
       {
-        synchronize: false,
         migrations: ALL_MIGRATIONS,
       },
     );
 
     await dataSource.initialize();
 
-    // Tables, the migrations record and the enum types left by either
-    // `synchronize` or a previous migration run.
+    // Tables, the migrations record and the enum types left by global-setup.ts
     await dataSource.dropDatabase();
   });
 

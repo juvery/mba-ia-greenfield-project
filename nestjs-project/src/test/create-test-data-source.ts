@@ -3,7 +3,6 @@ import databaseConfig from '../config/database.config';
 import { assertTestDatabase } from './test-database';
 
 interface TestDataSourceOptions {
-  synchronize?: boolean;
   migrations?: (new () => MigrationInterface)[];
 }
 
@@ -11,7 +10,7 @@ export function createTestDataSource(
   entities: (string | (new () => object) | EntitySchema)[],
   options: TestDataSourceOptions = {},
 ): DataSource {
-  const { synchronize = true, migrations } = options;
+  const { migrations } = options;
   // Same configuration as the application, so both always use one database
   const { host, port, username, password, name } = databaseConfig();
   assertTestDatabase(name);
@@ -23,7 +22,8 @@ export function createTestDataSource(
     password,
     database: name,
     entities,
-    synchronize,
+    // The tables come from the migrations, applied by global-setup.ts
+    synchronize: false,
     ...(migrations !== undefined && { migrations, migrationsRun: false }),
   });
 }
