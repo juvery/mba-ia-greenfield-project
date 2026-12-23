@@ -208,6 +208,10 @@ _Constraints already given (not reopened here):_
 
 **Decision:** A (Random 11-character identifier)
 
+**Revisions:**
+
+- 2026-12-23 — The choice stays, but the reason given against `nanoid` no longer holds: the backend now runs on Node 24, which `nanoid` supports. _Rationale:_ `node:crypto` already does the job in a few lines, so a new dependency would bring no gain.
+
 ---
 
 ## TD-07: Streaming and Download Delivery
