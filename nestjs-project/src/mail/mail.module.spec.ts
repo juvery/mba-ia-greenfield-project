@@ -15,5 +15,5 @@ describe('MailModule', () => {
 
     expect(module).toBeDefined();
     await module.close();
-  }, 15000);
+  });
 });

@@ -21,5 +21,5 @@ describe('UsersModule', () => {
 
     expect(module).toBeDefined();
     await module.close();
-  }, 30000);
+  });
 });
