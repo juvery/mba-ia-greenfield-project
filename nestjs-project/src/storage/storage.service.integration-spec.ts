@@ -59,6 +59,21 @@ describe('StorageService (integration)', () => {
     return fetch(url, { method: 'PUT', body: new Uint8Array(body) });
   }
 
+  // 192.0.2.0/24 is reserved for documentation, so nothing answers there
+  it('should fail within 6 seconds when the storage does not answer', async () => {
+    const offline = await createStorageModule({
+      endpoint: 'http://192.0.2.1:9000',
+    });
+    const startedAt = Date.now();
+
+    await expect(
+      offline.get(StorageService).createMultipartUpload(key, 'video/mp4'),
+    ).rejects.toThrow();
+
+    expect(Date.now() - startedAt).toBeLessThan(6_000);
+    await offline.close();
+  }, 60_000);
+
   describe('multipart upload', () => {
     it('should store an object sent in two parts through signed URLs', async () => {
       const uploadId = await storage.createMultipartUpload(key, 'video/mp4');
