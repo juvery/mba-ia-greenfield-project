@@ -3,9 +3,9 @@ kind: phase
 name: phase-03-videos
 test_specs_aware: true
 sources_mtime:
-  docs/phases/phase-03-videos/context.md: "2026-12-21T19:51:29-03:00"
-  docs/phases/phase-03-videos/library-refs.md: "2026-12-21T19:51:28-03:00"
-  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-21T19:30:39-03:00"
+  docs/phases/phase-03-videos/context.md: "2026-12-23T15:04:12-03:00"
+  docs/phases/phase-03-videos/library-refs.md: "2026-12-23T15:04:12-03:00"
+  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-23T15:04:12-03:00"
   docs/decisions/technical-decisions-openapi-docs-nestjs.md: "2026-12-21T18:53:16-03:00"
 ---
 
@@ -340,7 +340,7 @@ Entregar no backend o upload de vídeos de até 10GB direto para o storage, com 
 - `POST /videos` com `content_type: "video/x-matroska"` retorna `400` com `error: "VALIDATION_ERROR"`
 - `POST /videos` sem token retorna `401`
 - 11 chamadas válidas no mesmo minuto não recebem `429`
-- `POST /videos` sem `filename`, com `size_bytes: 0` ou com campo desconhecido retorna `400` com `error: "VALIDATION_ERROR"`
+- `POST /videos` sem `filename`, com `filename` só de espaços, com `size_bytes: 0` ou com campo desconhecido retorna `400` com `error: "VALIDATION_ERROR"`
 
 ---
 
@@ -726,7 +726,7 @@ Tabela `videos` (per `phase-03-videos/TD-02`, `phase-03-videos/TD-03`, `phase-03
 }
 ```
 
-`audio_codec`, `frame_rate` e `bit_rate` são `null` quando o arquivo não os informa.
+`width` e `height` são as dimensões de exibição: um vídeo gravado com rotação de 90 ou 270 graus tem os dois trocados em relação à faixa. `audio_codec`, `frame_rate` e `bit_rate` são `null` quando o arquivo não os informa.
 
 **Transições de status** (per `phase-03-videos/TD-08`):
 
@@ -750,7 +750,7 @@ Cria o rascunho e inicia o upload.
 - Content-Type: application/json
 
 **Request body:**
-- filename: string, required — 1 a 255 caracteres
+- filename: string, required — 1 a 255 caracteres, não só espaços
 - content_type: string, required — `video/mp4`, `video/quicktime` ou `video/webm`
 - size_bytes: integer, required — de 1 a 10737418240 (10 GiB)
 - title: string, optional — 1 a 255 caracteres
@@ -914,7 +914,7 @@ Motivos gravados em `failure_reason`, não expostos na API:
 
 | failure_reason | Quando |
 |----------------|--------|
-| INVALID_MEDIA | O arquivo não é MP4, MOV ou WebM legível, ou não tem faixa de vídeo |
+| INVALID_MEDIA | O arquivo não é MP4, MOV ou WebM legível, não tem faixa de vídeo, ou o conteúdo é de família diferente do `content_type` declarado (MP4/MOV ou WebM) |
 | PROCESSING_FAILED | A última das 3 tentativas falhou por outro motivo |
 
 ### Events/Messages

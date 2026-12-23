@@ -61,6 +61,20 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
   1. 11 chamadas válidas a POST /videos no mesmo minuto
     - expect: todas retornam 201; nenhuma retorna 429
 
+#### 1.5. nunca-grava-titulo-em-branco
+
+**Covers AC:** #1
+**Source:** auto
+**Last sync:** 2026-12-23T18:15:00Z
+
+**Steps:**
+  1. POST /videos sem title e com filename ` .mp4`
+    - expect: status 201 com `title` igual a `.mp4`
+    - expect: `original_filename` gravado como foi enviado
+  2. POST /videos sem title e com filename ` aula 01 .mp4`
+    - expect: status 201 com `title` igual a `aula 01`
+    - expect: `original_filename` gravado como foi enviado
+
 ### 2. Validação
 
 **Setup:** aplicação de teste com a configuração global de `main.ts`, tabelas limpas e serviços reais do Compose; usuário confirmado com canal e token válido
@@ -90,10 +104,10 @@ Inicia o upload de um vídeo: grava o rascunho no canal do usuário e abre o mul
 
 **Covers AC:** #6
 **Source:** auto
-**Last sync:** 2026-12-21T22:51:30Z
+**Last sync:** 2026-12-23T18:15:00Z
 
 **Steps:**
-  1. POST /videos sem filename, com size_bytes 0 ou com campo desconhecido, um caso por vez
+  1. POST /videos sem filename, com filename só de espaços, com size_bytes 0 ou com campo desconhecido, um caso por vez
     - expect: status 400 com `error` igual a `VALIDATION_ERROR` em cada caso
 
 ### 3. Autorização

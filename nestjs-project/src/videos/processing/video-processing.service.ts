@@ -7,6 +7,7 @@ import {
   VideoFailureReason,
   VideoStatus,
 } from '../entities/video.entity';
+import { InvalidMediaError } from './ffmpeg.errors';
 import { FfmpegService } from './ffmpeg.service';
 
 // Longer than all FFmpeg time limits together
@@ -41,6 +42,11 @@ export class VideoProcessingService {
       READ_URL_EXPIRY_SECONDS,
     );
     const { durationSeconds, metadata } = await this.ffmpegService.probe(url);
+    if (!isSameFamily(metadata.container, video.content_type)) {
+      throw new InvalidMediaError(
+        `${metadata.container} declared as ${video.content_type}`,
+      );
+    }
     const thumbnail = await this.ffmpegService.extractThumbnail(
       url,
       durationSeconds,
@@ -68,4 +74,9 @@ export class VideoProcessingService {
       { status: VideoStatus.ERROR, failure_reason: reason },
     );
   }
+}
+
+/** ffprobe gives MP4 and MOV the same name, so they cannot be told apart. */
+function isSameFamily(container: string, contentType: string): boolean {
+  return container.includes('matroska') === (contentType === 'video/webm');
 }

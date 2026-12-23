@@ -8,6 +8,13 @@ import {
 } from './storage.constants';
 import { StorageService } from './storage.service';
 
+/**
+ * Without it, a stopped storage holds each of the 3 attempts of the SDK for
+ * several seconds. There is no limit for the response: assembling a 10 GiB file
+ * may take long.
+ */
+const CONNECTION_TIMEOUT_MS = 1_500;
+
 function createClient(
   config: ConfigType<typeof storageConfig>,
   endpoint: string,
@@ -20,6 +27,7 @@ function createClient(
       accessKeyId: config.accessKey,
       secretAccessKey: config.secretKey,
     },
+    requestHandler: { connectionTimeout: CONNECTION_TIMEOUT_MS },
     // The default would sign the checksum of an empty body into part URLs
     requestChecksumCalculation: 'WHEN_REQUIRED',
   });
