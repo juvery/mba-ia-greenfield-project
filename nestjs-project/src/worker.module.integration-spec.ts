@@ -60,12 +60,16 @@ describe('WorkerModule (integration)', () => {
   }
 
   /** Enqueues a video, with short waits, until it leaves `processing`. */
-  async function processVideo(content: Buffer): Promise<Video> {
+  async function processVideo(
+    content: Buffer,
+    contentType = 'video/mp4',
+  ): Promise<Video> {
     const { channel } = await createUserWithChannel(dataSource, 'owner');
     const { id, video_key } = await createVideo(dataSource, channel.id, {
       status: VideoStatus.PROCESSING,
+      content_type: contentType,
     });
-    await storage.putObject(video_key, content, 'video/mp4');
+    await storage.putObject(video_key, content, contentType);
     await queue.add(
       PROCESS_VIDEO_JOB,
       { video_id: id },
@@ -94,6 +98,31 @@ describe('WorkerModule (integration)', () => {
       storage.getObjectSize(video.thumbnail_key!),
     ).resolves.toBeGreaterThan(0);
   });
+
+  it.each([
+    ['silent.mov', 'video/quicktime'],
+    ['video.webm', 'video/webm'],
+  ] as const)('should accept %s declared as %s', async (sample, type) => {
+    const video = await processVideo(createSampleMedia(sample), type);
+
+    expect(video.status).toBe(VideoStatus.READY);
+  });
+
+  it.each([
+    ['video.webm', 'video/mp4'],
+    ['video.mp4', 'video/webm'],
+  ] as const)(
+    'should refuse %s declared as %s in a single attempt',
+    async (sample, type) => {
+      const probe = jest.spyOn(ffmpeg, 'probe');
+
+      const video = await processVideo(createSampleMedia(sample), type);
+
+      expect(video.status).toBe(VideoStatus.ERROR);
+      expect(video.failure_reason).toBe(VideoFailureReason.INVALID_MEDIA);
+      expect(probe).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('should refuse invalid media in a single attempt', async () => {
     const probe = jest.spyOn(ffmpeg, 'probe');

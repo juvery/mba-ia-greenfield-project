@@ -128,6 +128,7 @@ _Source files:_
 
 **Revisions:**
 - 2026-12-21 — Accepted formats: MP4 (`video/mp4`), MOV (`video/quicktime`) and WebM (`video/webm`), checked by declared type at upload start and by content in the worker. _Rationale:_ there is no transcoding, so only formats that browsers usually play are accepted. FFmpeg reads WebM and MKV with the same demuxer, so inside it only the WebM video codecs (VP8, VP9, AV1) are accepted.
+- 2026-12-23 — The worker also compares the declared type with the content and refuses the file as invalid media when the families differ: `video/webm` needs Matroska/WebM, `video/mp4` and `video/quicktime` need MOV/MP4. _Rationale:_ the storage serves the file with the declared type, so a WebM declared as MP4 became `ready` with the wrong `Content-Type`. ffprobe reports MP4 and MOV under the same name, so they are not told apart.
 
 ### phase-03-videos/TD-06
 

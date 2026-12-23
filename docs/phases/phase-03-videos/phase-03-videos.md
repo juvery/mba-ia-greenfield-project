@@ -914,7 +914,7 @@ Motivos gravados em `failure_reason`, não expostos na API:
 
 | failure_reason | Quando |
 |----------------|--------|
-| INVALID_MEDIA | O arquivo não é MP4, MOV ou WebM legível, ou não tem faixa de vídeo |
+| INVALID_MEDIA | O arquivo não é MP4, MOV ou WebM legível, não tem faixa de vídeo, ou o conteúdo é de família diferente do `content_type` declarado (MP4/MOV ou WebM) |
 | PROCESSING_FAILED | A última das 3 tentativas falhou por outro motivo |
 
 ### Events/Messages
