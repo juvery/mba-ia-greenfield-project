@@ -340,7 +340,7 @@ Entregar no backend o upload de vídeos de até 10GB direto para o storage, com 
 - `POST /videos` com `content_type: "video/x-matroska"` retorna `400` com `error: "VALIDATION_ERROR"`
 - `POST /videos` sem token retorna `401`
 - 11 chamadas válidas no mesmo minuto não recebem `429`
-- `POST /videos` sem `filename`, com `size_bytes: 0` ou com campo desconhecido retorna `400` com `error: "VALIDATION_ERROR"`
+- `POST /videos` sem `filename`, com `filename` só de espaços, com `size_bytes: 0` ou com campo desconhecido retorna `400` com `error: "VALIDATION_ERROR"`
 
 ---
 
@@ -750,7 +750,7 @@ Cria o rascunho e inicia o upload.
 - Content-Type: application/json
 
 **Request body:**
-- filename: string, required — 1 a 255 caracteres
+- filename: string, required — 1 a 255 caracteres, não só espaços
 - content_type: string, required — `video/mp4`, `video/quicktime` ou `video/webm`
 - size_bytes: integer, required — de 1 a 10737418240 (10 GiB)
 - title: string, optional — 1 a 255 caracteres

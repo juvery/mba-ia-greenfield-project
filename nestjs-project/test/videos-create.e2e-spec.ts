@@ -84,6 +84,21 @@ describe('videos-create', () => {
     }
   });
 
+  it.each([
+    [' .mp4', '.mp4'],
+    [' aula 01 .mp4', 'aula 01'],
+  ])(
+    'nunca-grava-titulo-em-branco: should turn the file name "%s" into the title "%s"',
+    async (filename, title) => {
+      const response = await create({ ...validBody, filename }).expect(201);
+
+      expect(bodyOf<StartedUploadDto>(response).title).toBe(title);
+      await expect(context.videoRepository.find()).resolves.toMatchObject([
+        { title, original_filename: filename },
+      ]);
+    },
+  );
+
   // 2. Validação
   it('recusa-acima-do-limite: should refuse a file above 10 GiB', async () => {
     const response = await create({
@@ -106,6 +121,7 @@ describe('videos-create', () => {
 
   it.each([
     ['without filename', { ...validBody, filename: undefined }],
+    ['with a blank filename', { ...validBody, filename: '   ' }],
     ['with size_bytes 0', { ...validBody, size_bytes: 0 }],
     ['with a blank title', { ...validBody, title: '  ' }],
     ['with a NUL in filename', { ...validBody, filename: 'a\u0000.mp4' }],
