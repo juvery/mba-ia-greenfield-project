@@ -25,6 +25,7 @@ interface ProbeStream {
   height?: number;
   avg_frame_rate?: string;
   disposition?: { attached_pic?: number };
+  side_data_list?: { rotation?: number }[];
 }
 
 interface ProbeOutput {
@@ -208,14 +209,25 @@ function toProbeResult({ format, streams = [] }: ProbeOutput): ProbeResult {
     durationSeconds,
     metadata: {
       container,
-      width: video.width,
-      height: video.height,
+      ...displaySize(video.width, video.height, video.side_data_list),
       video_codec: video.codec_name,
       audio_codec: audio?.codec_name ?? null,
       frame_rate: parseFrameRate(video.avg_frame_rate),
       bit_rate: Number(format?.bit_rate) || null,
     },
   };
+}
+
+/** Phones store an upright video lying down, with a rotation to apply. */
+function displaySize(
+  width: number,
+  height: number,
+  sideData: ProbeStream['side_data_list'] = [],
+): Pick<VideoMetadata, 'width' | 'height'> {
+  const rotation = sideData.find((data) => data.rotation)?.rotation ?? 0;
+  return Math.abs(rotation) % 180 === 90
+    ? { width: height, height: width }
+    : { width, height };
 }
 
 /** ffprobe writes the rate as a fraction, such as `30000/1001`. */

@@ -726,7 +726,7 @@ Tabela `videos` (per `phase-03-videos/TD-02`, `phase-03-videos/TD-03`, `phase-03
 }
 ```
 
-`audio_codec`, `frame_rate` e `bit_rate` são `null` quando o arquivo não os informa.
+`width` e `height` são as dimensões de exibição: um vídeo gravado com rotação de 90 ou 270 graus tem os dois trocados em relação à faixa. `audio_codec`, `frame_rate` e `bit_rate` são `null` quando o arquivo não os informa.
 
 **Transições de status** (per `phase-03-videos/TD-08`):
 
