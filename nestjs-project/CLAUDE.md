@@ -142,6 +142,7 @@ These settings are required in `package.json` (jest config) and `test/jest-e2e.j
 - `globalSetup` is `src/test/global-setup.ts` — recreates the test database once per command.
 - `setupFiles` also has `src/test/setup-env.ts`, after `dotenv/config` — isolates the database, the bucket and the queue prefix of the tests.
 - `testRegex: '.*\\.(spec|integration-spec)\\.ts$'` — covers both unit (`*.spec.ts`) and integration (`*.integration-spec.ts`) suffixes.
+- `testTimeout: 60000` — the preparation of a suite loads the whole application, and on Windows the project folder is mounted into the container, so reading `node_modules` may take longer than the 5 seconds Jest allows by default. It is only the longest wait, for tests and hooks alike. A limit written in a test replaces it, so do not write a shorter one.
 
 Do not add new test-file suffixes; if a new test type is needed, update the regex deliberately.
 
