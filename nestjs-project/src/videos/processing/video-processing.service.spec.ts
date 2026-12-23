@@ -6,10 +6,13 @@ import {
   VideoFailureReason,
   VideoStatus,
 } from '../entities/video.entity';
+import { InvalidMediaError } from './ffmpeg.errors';
 import { FfmpegService } from './ffmpeg.service';
 import { VideoProcessingService } from './video-processing.service';
 
 const VIDEO_ID = 'video-id';
+const MP4_FAMILY = 'mov,mp4,m4a,3gp,3g2,mj2';
+const MATROSKA_FAMILY = 'matroska,webm';
 
 describe('VideoProcessingService', () => {
   const videoRepository = { findOneBy: jest.fn(), update: jest.fn() };
@@ -27,10 +30,11 @@ describe('VideoProcessingService', () => {
       id: VIDEO_ID,
       status: VideoStatus.PROCESSING,
       video_key: 'videos/video-id/original',
+      content_type: 'video/mp4',
     });
     ffmpegService.probe.mockResolvedValue({
       durationSeconds: 2,
-      metadata: { width: 320 },
+      metadata: { container: MP4_FAMILY, width: 320 },
     });
     service = new VideoProcessingService(
       videoRepository as unknown as Repository<Video>,
@@ -61,13 +65,50 @@ describe('VideoProcessingService', () => {
       {
         status: VideoStatus.READY,
         duration_seconds: 2,
-        metadata: { width: 320 },
+        metadata: { container: MP4_FAMILY, width: 320 },
         thumbnail_key: 'videos/video-id/thumbnail.jpg',
       },
     );
     const [stored] = storageService.putObject.mock.invocationCallOrder;
     const [updated] = videoRepository.update.mock.invocationCallOrder;
     expect(stored).toBeLessThan(updated);
+  });
+
+  describe('declared type', () => {
+    const processAs = (contentType: string, container: string) => {
+      videoRepository.findOneBy.mockResolvedValue({
+        id: VIDEO_ID,
+        status: VideoStatus.PROCESSING,
+        content_type: contentType,
+      });
+      ffmpegService.probe.mockResolvedValue({
+        durationSeconds: 2,
+        metadata: { container },
+      });
+      return service.process(VIDEO_ID);
+    };
+
+    it.each([
+      ['video/mp4', MATROSKA_FAMILY],
+      ['video/quicktime', MATROSKA_FAMILY],
+      ['video/webm', MP4_FAMILY],
+    ])('should refuse %s with content %s', async (contentType, container) => {
+      await expect(processAs(contentType, container)).rejects.toThrow(
+        InvalidMediaError,
+      );
+      expect(ffmpegService.extractThumbnail).not.toHaveBeenCalled();
+      expect(videoRepository.update).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['video/mp4', MP4_FAMILY],
+      ['video/quicktime', MP4_FAMILY],
+      ['video/webm', MATROSKA_FAMILY],
+    ])('should accept %s with content %s', async (contentType, container) => {
+      await processAs(contentType, container);
+
+      expect(videoRepository.update).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should leave the video in processing when a step fails', async () => {

@@ -17,12 +17,14 @@ import {
 } from '../videos.constants';
 
 const NO_CONTROL_CHARACTERS = /^\P{Cc}*$/u;
+const NOT_BLANK = /\S/;
 
 export class CreateVideoDto {
   /** Original name of the file, used later as the download name. */
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
+  @Matches(NOT_BLANK, { message: 'filename must not be blank' })
   @Matches(NO_CONTROL_CHARACTERS, {
     message: 'filename must not contain control characters',
   })

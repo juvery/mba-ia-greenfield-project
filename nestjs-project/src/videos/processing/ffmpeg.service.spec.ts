@@ -89,6 +89,30 @@ describe('FfmpegService', () => {
       });
     });
 
+    it.each([
+      [90, 1080, 1920],
+      [-90, 1080, 1920],
+      [270, 1080, 1920],
+      [-270, 1080, 1920],
+      [180, 1920, 1080],
+      [0, 1920, 1080],
+    ])(
+      'should describe a video rotated by %d degrees as it is shown',
+      async (rotation, width, height) => {
+        const sideData = [
+          { side_data_type: 'CPB properties' },
+          { side_data_type: 'Display Matrix', rotation },
+        ];
+        mockCommand({
+          stdout: probeOutput({ video: { side_data_list: sideData } }),
+        });
+
+        const { metadata } = await service.probe(URL);
+
+        expect(metadata).toMatchObject({ width, height });
+      },
+    );
+
     it('should use null for what the file does not inform', async () => {
       mockCommand({
         stdout: probeOutput({

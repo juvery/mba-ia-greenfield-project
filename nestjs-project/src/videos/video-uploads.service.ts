@@ -259,7 +259,7 @@ export class VideoUploadsService {
 }
 
 function titleFromFilename(filename: string): string {
-  return parse(filename).name || filename;
+  return parse(filename).name.trim() || filename.trim();
 }
 
 function isCompleteSet(parts: UploadedPart[], sizeBytes: number): boolean {

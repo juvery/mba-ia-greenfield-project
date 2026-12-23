@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import storageConfig from '../../config/storage.config';
 import { StorageModule } from '../../storage/storage.module';
 import { StorageService } from '../../storage/storage.service';
-import { createSampleMedia } from '../../test/sample-media';
+import { createSampleMedia, readImageSize } from '../../test/sample-media';
 import { cleanTestStorage } from '../../test/test-storage';
 import { InvalidMediaError } from './ffmpeg.errors';
 import { FfmpegService } from './ffmpeg.service';
@@ -68,6 +68,17 @@ describe('FfmpegService (integration)', () => {
 
     expect(metadata.video_codec).toBe(codec);
     expect(metadata.audio_codec).toBeNull();
+  });
+
+  it('should give a rotated video the dimensions of its thumbnail', async () => {
+    const url = await store(createSampleMedia('rotated.mp4'));
+
+    const { durationSeconds, metadata } = await ffmpeg.probe(url);
+    const thumbnail = await ffmpeg.extractThumbnail(url, durationSeconds);
+
+    // The track itself is 320x240
+    expect(metadata).toMatchObject({ width: 240, height: 320 });
+    expect(readImageSize(thumbnail)).toEqual({ width: 240, height: 320 });
   });
 
   it.each(['video.mkv', 'video.avi', 'audio.mp4'] as const)(

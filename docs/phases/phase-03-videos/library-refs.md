@@ -21,7 +21,7 @@ libs:
     context7_id: "/aws/aws-sdk-js-v3"
     fetched_at: "2026-12-21T19:17:00-03:00"
 sources_mtime:
-  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-21T19:30:39-03:00"
+  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-23T15:04:12-03:00"
 ---
 
 # phase-03-videos — Library References
@@ -97,6 +97,7 @@ const client = new S3({
 - `paginateListParts` walks `PartNumberMarker`/`NextPartNumberMarker` by itself, but never ends with MinIO, which sends the next marker on the last page too _(local test)_. Page with `ListPartsCommand` while `IsTruncated` is true.
 - `HeadObjectCommand` on a missing object fails with `error.name === 'NotFound'`.
 - `requestChecksumCalculation` defaults to `WHEN_SUPPORTED`. With `WHEN_REQUIRED`, the presigned URL no longer carries the checksum of an empty body _(local test)_.
+- `requestHandler: { connectionTimeout }` limits only the wait for a connection, in milliseconds; the default is no limit. It applies to each of the 3 attempts and includes the wait for a free socket (50 per client). `requestTimeout` is left unset, because assembling a large file may take long. _(fetched on 2026-12-23)_
 - `GetObjectCommand` accepts `ResponseContentDisposition` and `ResponseContentType`, valid only in signed requests.
 - MinIO answered `206` with `Content-Range` to a presigned GET with `Range` _(local test)_.
 

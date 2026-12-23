@@ -3,7 +3,7 @@ kind: phase
 name: phase-03-videos
 sources_mtime:
   docs/project-plan.md: "2026-12-21T18:53:16-03:00"
-  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-21T19:30:39-03:00"
+  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-23T15:04:12-03:00"
   docs/decisions/technical-decisions-openapi-docs-nestjs.md: "2026-12-21T18:53:16-03:00"
   docs/phases/phase-01-configuracao-base/context.md: "2026-12-21T18:53:16-03:00"
   docs/phases/phase-02-auth/context.md: "2026-12-21T18:53:16-03:00"
@@ -128,11 +128,15 @@ _Source files:_
 
 **Revisions:**
 - 2026-12-21 — Accepted formats: MP4 (`video/mp4`), MOV (`video/quicktime`) and WebM (`video/webm`), checked by declared type at upload start and by content in the worker. _Rationale:_ there is no transcoding, so only formats that browsers usually play are accepted. FFmpeg reads WebM and MKV with the same demuxer, so inside it only the WebM video codecs (VP8, VP9, AV1) are accepted.
+- 2026-12-23 — The worker also compares the declared type with the content and refuses the file as invalid media when the families differ: `video/webm` needs Matroska/WebM, `video/mp4` and `video/quicktime` need MOV/MP4. _Rationale:_ the storage serves the file with the declared type, so a WebM declared as MP4 became `ready` with the wrong `Content-Type`. ffprobe reports MP4 and MOV under the same name, so they are not told apart.
 
 ### phase-03-videos/TD-06
 
 **Recommendation:** random 11-character identifier — the only option that is both short and not enumerable, which matters when unlisted videos arrive in Phase 04. `nanoid` was not adopted because its current version declares no support for Node 25, used by the project, and `node:crypto` is enough.
 **Libraries:** —
+
+**Revisions:**
+- 2026-12-23 — The choice stays, but the reason given against `nanoid` no longer holds: the backend now runs on Node 24, which `nanoid` supports. _Rationale:_ `node:crypto` already does the job in a few lines, so a new dependency would bring no gain.
 
 ### phase-03-videos/TD-07
 
